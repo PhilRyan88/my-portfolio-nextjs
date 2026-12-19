@@ -52,7 +52,7 @@ export const Footer = () => {
         {/* Bottom Hairline Meta */}
         <div className="pt-6 border-t border-[var(--hairline)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-[var(--ink-muted)] tabular-nums">
-            © {new Date().getFullYear()} Aditya S Sooraj · Crafted in Kerala
+            © {new Date().getFullYear()} Aditya S Sooraj · 
           </p>
 
           <div className="flex items-center gap-2">
