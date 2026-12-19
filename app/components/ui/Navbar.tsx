@@ -1,193 +1,335 @@
 'use client';
-import { useState, useEffect } from 'react';
-import { Menu, X } from 'lucide-react';
-import { GitHubLogoIcon, LinkedInLogoIcon, InstagramLogoIcon } from '@radix-ui/react-icons';
 
+import { useState, useEffect, useCallback } from 'react';
+import Link from 'next/link';
+import { Menu, X, ArrowUpRight, Sparkles } from 'lucide-react';
+import { GitHubLogoIcon, LinkedInLogoIcon, InstagramLogoIcon } from '@radix-ui/react-icons';
+import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 import { useAnimationStore } from '@/store/animationStore';
 import { MagneticButton } from './MagneticButton';
-import { motion, AnimatePresence } from 'framer-motion';
+import { ThemeToggle } from './ThemeToggle';
+
+type NavItem = {
+  index: string;
+  name: string;
+  href?: string;
+  isRoute?: boolean;
+  action?: () => void;
+};
+
+const socials = [
+  { label: 'GitHub', href: 'https://github.com/PhilRyan88', Icon: GitHubLogoIcon },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/aditya-sooraj-863a2b2b1', Icon: LinkedInLogoIcon },
+  { label: 'Instagram', href: 'https://www.instagram.com/the.adityasooraj/', Icon: InstagramLogoIcon },
+];
 
 export const Navbar = () => {
   const { setIsCardExpanded, setIsFlipped } = useAnimationStore();
-  
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isManuallyExpanded, setIsManuallyExpanded] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 768);
-    handleResize(); // Initial check
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 150) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-        setIsManuallyExpanded(false);
-      }
+      setIsScrolled(window.scrollY > 40);
     };
-    
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    // Run once on mount to set initial state
     handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const isCollapsed = (isScrolled || isMobile) && !isManuallyExpanded;
+  // Lock body scroll & support Escape close when mobile menu is open
+  useEffect(() => {
+    if (!menuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
 
-  const handleNavClick = () => {
-    if (isScrolled || isMobile) {
-      setIsManuallyExpanded(false);
-    }
-  };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
 
-  const links = [
-    { name: 'WORK', href: '#developer' },
-    { name: 'ABOUT', href: '#experience' },
-    { name: 'SKILLS', href: '#skills' },
-    { name: 'CONTACT', action: () => { 
-        handleNavClick();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        setIsCardExpanded(true); 
-        setIsFlipped(true); 
-      } 
-    }
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuOpen]);
+
+  const openContactCard = useCallback(() => {
+    setMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => {
+      setIsCardExpanded(true);
+      setIsFlipped(true);
+    }, 150);
+  }, [setIsCardExpanded, setIsFlipped]);
+
+  const links: NavItem[] = [
+    { index: '01', name: 'Work', href: '#developer' },
+    { index: '02', name: 'Archive', href: '/photography', isRoute: true },
+    { index: '03', name: 'Cinema', href: '#cinematography' },
+    { index: '04', name: 'Journey', href: '#experience' },
+    { index: '05', name: 'Stack', href: '#skills' },
+    { index: '06', name: 'Contact', action: openContactCard },
   ];
 
   return (
-    <div className="fixed top-0 left-0 w-full z-50 flex justify-center pointer-events-none">
-      <motion.nav 
-        layout
-        initial={false}
-        transition={{ type: 'spring', stiffness: 300, damping: 25, mass: 0.8 }}
-        onHoverStart={() => setIsHovered(true)}
-        onHoverEnd={() => setIsHovered(false)}
-        onClick={() => {
-          if (isCollapsed) setIsManuallyExpanded(true);
-        }}
-        className={`pointer-events-auto relative overflow-hidden flex items-center
-          ${isCollapsed 
-            ? 'w-16 h-16 rounded-full border border-white/20 bg-[#030305]/60 backdrop-blur-md mt-6 cursor-pointer shadow-[0_0_20px_rgba(0,0,0,0.5)] justify-center' 
-            : (isMobile 
-                ? 'w-[95%] h-[72px] rounded-full border border-white/10 bg-[#030305]/95 backdrop-blur-xl mt-4 mix-blend-normal text-white shadow-2xl' 
-                : 'w-full h-[88px] rounded-none border-b border-white/5 mix-blend-difference text-white px-10 justify-between')
+    <>
+      <header className="fixed top-0 left-0 right-0 z-[130] pointer-events-none px-4 sm:px-6 md:px-10 pt-3 sm:pt-4 md:pt-5">
+        <motion.nav
+          initial={{ y: -16, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className={`pointer-events-auto relative mx-auto flex items-center justify-between transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            isScrolled
+              ? 'max-w-[1160px] h-14 md:h-[62px] rounded-full bg-[var(--surface-strong)] backdrop-blur-xl border border-[var(--hairline)] shadow-[var(--shadow-soft)] px-4 sm:px-5 md:px-6'
+              : 'max-w-[1440px] h-14 md:h-[68px] rounded-full md:rounded-none bg-[var(--surface)] md:bg-transparent backdrop-blur-lg md:backdrop-blur-none border border-[var(--hairline)] md:border-transparent md:border-b md:border-b-[var(--hairline)] px-4 sm:px-5 md:px-2'
           }`}
-      >
-        <AnimatePresence mode="popLayout" initial={false}>
-          {isCollapsed ? (
-            <motion.div
-              key="ball"
-              initial={{ opacity: 0, scale: 0, rotate: -180 }}
-              animate={{ opacity: 1, scale: 1, rotate: 0 }}
-              exit={{ opacity: 0, scale: 0, rotate: 180 }}
-              transition={{ duration: 0.3, ease: 'easeOut' }}
-              className="absolute inset-0 flex items-center justify-center w-full h-full"
-            >
-              {/* Outer spinning ring for futuristic feel */}
-              <div className="absolute inset-0 rounded-full border border-neon-cyan/20 border-t-neon-cyan/80 animate-[spin_4s_linear_infinite]" />
-              
-              {/* Inner glowing core */}
-              <div className={`absolute inset-2 rounded-full bg-neon-cyan/20 blur-sm transition-opacity duration-300 ${isHovered ? 'opacity-100' : 'opacity-0'}`} />
+        >
+          {/* Brand Mark */}
+          <Link
+            href="#hero"
+            onClick={() => setMenuOpen(false)}
+            className="flex items-center gap-2.5 group shrink-0"
+            data-cursor-text="HOME"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full rounded-full bg-[var(--status-live)] opacity-50 animate-ping" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--status-live)]" />
+            </span>
+            <span className="font-display font-bold text-sm sm:text-base tracking-[-0.03em] text-[var(--ink)]">
+              A.SOORAJ
+              <span className="text-[var(--accent)] ml-0.5">.</span>
+            </span>
+          </Link>
 
-              <Menu className="w-5 h-5 text-white z-10" />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="full"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className={`flex items-center w-full h-full ${
-                isMobile 
-                  ? 'overflow-x-auto no-scrollbar gap-8 px-6 touch-pan-x' 
-                  : 'justify-between'
-              }`}
-            >
-              {/* Brand */}
-              <div className="font-display font-bold text-xl tracking-tighter cursor-pointer flex-shrink-0">
-                A.SOORAJ <span className="text-neon-cyan">©</span>
-              </div>
-              
-              {/* Mobile Close Button (Shows inside the scrollable area at the start) */}
-              {isMobile && isManuallyExpanded && (
-                <button 
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setIsManuallyExpanded(false);
-                  }}
-                  className="w-8 h-8 flex items-center justify-center rounded-full bg-white/10 hover:bg-red-500 hover:text-white transition-all duration-300 text-white flex-shrink-0"
-                >
-                  <X size={16} />
-                </button>
-              )}
-
-              {/* Links */}
-              <div className="flex items-center gap-6 md:gap-8 font-mono text-sm tracking-widest flex-shrink-0 md:absolute md:left-1/2 md:-translate-x-1/2">
-                {links.map((link) => (
-                  <MagneticButton key={link.name}>
-                    {link.href ? (
-                      <a 
-                        href={link.href} 
-                        onClick={() => handleNavClick()}
-                        className="hover:text-neon-cyan transition-colors duration-300 py-2 whitespace-nowrap block"
-                      >
-                        {link.name}
-                      </a>
-                    ) : (
-                      <button 
-                        onClick={link.action} 
-                        className="hover:text-neon-cyan transition-colors duration-300 py-2 whitespace-nowrap block"
-                      >
-                        {link.name}
-                      </button>
-                    )}
-                  </MagneticButton>
-                ))}
-              </div>
-
-              {/* Right Actions */}
-              <div className="flex items-center gap-6 flex-shrink-0">
-                <div className="flex items-center gap-6 md:border-r md:border-white/20 md:pr-6 md:mr-2">
-                  <MagneticButton>
-                    <a href="https://github.com/PhilRyan88" target="_blank" rel="noreferrer">
-                      <GitHubLogoIcon className="w-5 h-5 hover:text-neon-violet transition-colors cursor-pointer" />
-                    </a>
-                  </MagneticButton>
-                  <MagneticButton>
-                    <a href="https://www.linkedin.com/in/aditya-sooraj-863a2b2b1" target="_blank" rel="noreferrer">
-                      <LinkedInLogoIcon className="w-5 h-5 hover:text-neon-cyan transition-colors cursor-pointer" />
-                    </a>
-                  </MagneticButton>
-                  <MagneticButton>
-                    <a href="https://www.instagram.com/the.adityasooraj/" target="_blank" rel="noreferrer">
-                      <InstagramLogoIcon className="w-5 h-5 hover:text-[#E1306C] transition-colors cursor-pointer" />
-                    </a>
-                  </MagneticButton>
-                </div>
-                
-                {/* Close Button when manually expanded and scrolled (Desktop) */}
-                {!isMobile && isManuallyExpanded && isScrolled && (
-                  <button 
-                    onClick={(e) => {
-                      e.stopPropagation(); // Don't trigger the nav container click
-                      setIsManuallyExpanded(false);
-                    }}
-                    className="ml-2 w-10 h-10 flex items-center justify-center rounded-full bg-white/10 hover:bg-red-500 hover:text-white transition-all duration-300 text-white flex-shrink-0"
+          {/* Desktop Navigation Links */}
+          <div className="hidden lg:flex items-center gap-1 font-mono text-[11px] tracking-[0.18em] uppercase">
+            {links.map((link) => (
+              <MagneticButton key={link.name}>
+                {link.isRoute && link.href ? (
+                  <Link
+                    href={link.href}
+                    className="px-3.5 py-2 rounded-full text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--accent-soft)] transition-colors duration-200 flex items-center gap-1"
                   >
-                    <X size={18} />
+                    {link.name}
+                    <ArrowUpRight className="w-3 h-3 text-[var(--accent)]" />
+                  </Link>
+                ) : link.href ? (
+                  <a
+                    href={link.href}
+                    className="px-3.5 py-2 rounded-full text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--accent-soft)] transition-colors duration-200 block"
+                  >
+                    {link.name}
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={link.action}
+                    className="px-3.5 py-2 rounded-full text-[var(--ink-secondary)] hover:text-[var(--accent)] hover:bg-[var(--accent-soft)] transition-colors duration-200 block cursor-pointer"
+                  >
+                    {link.name}
                   </button>
                 )}
+              </MagneticButton>
+            ))}
+          </div>
+
+          {/* Right Controls */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* Desktop Socials */}
+            <div className="hidden md:flex items-center gap-1 pr-2 border-r border-[var(--hairline)]">
+              {socials.map(({ label, href, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={label}
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--accent)] hover:bg-[var(--accent-soft)] transition-colors duration-200"
+                >
+                  <Icon className="w-4 h-4" />
+                </a>
+              ))}
+            </div>
+
+            <ThemeToggle compact />
+
+            {/* Mobile/Tablet Menu Trigger */}
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={menuOpen}
+              className="lg:hidden inline-flex items-center gap-2 h-9 px-3 rounded-full border border-[var(--hairline)] bg-[var(--ink)] text-[var(--bg)] font-mono text-[10px] font-semibold tracking-[0.18em] uppercase cursor-pointer active:scale-95 transition-transform"
+            >
+              {menuOpen ? <X className="w-3.5 h-3.5" /> : <Menu className="w-3.5 h-3.5" />}
+              <span className="hidden sm:inline">{menuOpen ? 'Close' : 'Menu'}</span>
+            </button>
+          </div>
+
+          {/* Scroll Progress Hairline */}
+          {isScrolled && (
+            <motion.div
+              aria-hidden="true"
+              className="hidden md:block absolute bottom-0 left-8 right-8 h-[1px] origin-left rounded-full pointer-events-none"
+              style={{
+                scaleX: smoothProgress,
+                background: 'linear-gradient(90deg, transparent, var(--accent), transparent)',
+              }}
+            />
+          )}
+        </motion.nav>
+      </header>
+
+      {/* Editorial Mobile Navigation Drawer */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            key="mobile-drawer"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-[150] lg:hidden flex flex-col justify-between bg-[var(--bg)]/95 backdrop-blur-2xl px-6 pt-24 pb-10 overflow-y-auto"
+          >
+            {/* Top subtle close header inside drawer */}
+            <div className="fixed top-3 left-4 right-4 flex items-center justify-between h-14 px-4 rounded-full border border-[var(--hairline)] bg-[var(--surface-strong)] backdrop-blur-xl">
+              <span className="font-display font-bold text-sm tracking-[-0.03em] text-[var(--ink)]">
+                A.SOORAJ<span className="text-[var(--accent)]">.</span>
+              </span>
+              <div className="flex items-center gap-2">
+                <ThemeToggle compact />
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-[var(--ink)] text-[var(--bg)] font-mono text-[10px] font-semibold tracking-[0.18em] uppercase cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>Close</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Subtle Decorative Grid Inside Drawer */}
+            <div className="absolute inset-0 atelier-grid-bg pointer-events-none opacity-60" />
+
+            {/* Links List */}
+            <nav aria-label="Mobile Navigation" className="relative z-10 flex flex-col mt-2">
+              <p className="font-mono text-[10px] tracking-[0.28em] uppercase text-[var(--ink-muted)] mb-5 flex items-center gap-2">
+                <Sparkles className="w-3 h-3 text-[var(--accent)]" />
+                Navigation
+              </p>
+
+              <div className="flex flex-col divide-y divide-[var(--hairline)] border-y border-[var(--hairline)]">
+                {links.map((link, idx) => (
+                  <motion.div
+                    key={link.name}
+                    initial={{ opacity: 0, x: -16 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -8 }}
+                    transition={{
+                      duration: 0.3,
+                      delay: 0.04 * idx,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                  >
+                    {link.isRoute && link.href ? (
+                      <Link
+                        href={link.href}
+                        onClick={() => setMenuOpen(false)}
+                        className="group flex items-center justify-between py-4 active:opacity-70"
+                      >
+                        <div className="flex items-baseline gap-4">
+                          <span className="font-mono text-[11px] tabular-nums text-[var(--accent)]">
+                            {link.index}
+                          </span>
+                          <span className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
+                            {link.name}
+                          </span>
+                        </div>
+                        <ArrowUpRight className="w-5 h-5 text-[var(--accent)]" />
+                      </Link>
+                    ) : link.href ? (
+                      <a
+                        href={link.href}
+                        onClick={() => setMenuOpen(false)}
+                        className="group flex items-center justify-between py-4 active:opacity-70"
+                      >
+                        <div className="flex items-baseline gap-4">
+                          <span className="font-mono text-[11px] tabular-nums text-[var(--accent)]">
+                            {link.index}
+                          </span>
+                          <span className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
+                            {link.name}
+                          </span>
+                        </div>
+                        <span className="font-mono text-xs text-[var(--ink-muted)] group-hover:text-[var(--accent)]">
+                          ↗
+                        </span>
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={link.action}
+                        className="w-full group flex items-center justify-between py-4 text-left active:opacity-70 cursor-pointer"
+                      >
+                        <div className="flex items-baseline gap-4">
+                          <span className="font-mono text-[11px] tabular-nums text-[var(--accent)]">
+                            {link.index}
+                          </span>
+                          <span className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
+                            {link.name}
+                          </span>
+                        </div>
+                        <span className="font-mono text-[10px] tracking-[0.2em] uppercase px-2.5 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
+                          3D Card
+                        </span>
+                      </button>
+                    )}
+                  </motion.div>
+                ))}
+              </div>
+            </nav>
+
+            {/* Drawer Footer */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: 0.2 }}
+              className="relative z-10 mt-10 flex flex-col gap-5"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  {socials.map(({ label, href, Icon }) => (
+                    <a
+                      key={label}
+                      href={href}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={label}
+                      className="w-11 h-11 rounded-full border border-[var(--hairline)] bg-[var(--surface)] flex items-center justify-center text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+                    >
+                      <Icon className="w-4 h-4" />
+                    </a>
+                  ))}
+                </div>
+                <div className="text-right font-mono text-[10px] tracking-[0.18em] uppercase text-[var(--ink-muted)]">
+                  <div>Oachira, Kerala</div>
+                  <div className="text-[var(--status-live)] mt-0.5">● Open to Collaborate</div>
+                </div>
               </div>
             </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.nav>
-    </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 };

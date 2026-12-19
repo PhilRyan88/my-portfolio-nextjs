@@ -1,95 +1,170 @@
-"use client";
+'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { Maximize2 } from 'lucide-react';
 import { Photo } from '../data/photography';
 
 interface ArchiveGalleryProps {
   photos: Photo[];
+  viewMode: 'grid' | 'strip';
   onSelect: (index: number) => void;
 }
 
-export const ArchiveGallery = ({ photos, onSelect }: ArchiveGalleryProps) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  
-  // Optional: Convert vertical mouse wheel to horizontal scrolling on desktop
+export const ArchiveGallery = ({ photos, viewMode, onSelect }: ArchiveGalleryProps) => {
+  const stripRef = useRef<HTMLDivElement>(null);
+  const [stripProgress, setStripProgress] = useState(0);
+
+  // Wheel-to-horizontal scrolling & progress readout in strip mode on desktop
   useEffect(() => {
-    const container = containerRef.current;
+    if (viewMode !== 'strip') return;
+    const container = stripRef.current;
     if (!container) return;
-    
+
     const handleWheel = (e: WheelEvent) => {
-      // If we are on a vertical layout (mobile), don't hijack scroll
       if (window.innerWidth < 768) return;
-      
-      if (e.deltaY !== 0) {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
         e.preventDefault();
-        container.scrollLeft += e.deltaY;
+        container.scrollLeft += e.deltaY * 1.15;
       }
     };
-    
-    // Non-passive to allow preventDefault
+
+    const handleScroll = () => {
+      const max = container.scrollWidth - container.clientWidth;
+      setStripProgress(max > 0 ? container.scrollLeft / max : 0);
+    };
+
     container.addEventListener('wheel', handleWheel, { passive: false });
-    return () => container.removeEventListener('wheel', handleWheel);
-  }, []);
+    container.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+
+    return () => {
+      container.removeEventListener('wheel', handleWheel);
+      container.removeEventListener('scroll', handleScroll);
+    };
+  }, [viewMode, photos.length]);
+
+  if (viewMode === 'strip') {
+    return (
+      <div className="relative w-full h-[calc(100lvh-160px)] min-h-[480px] flex flex-col justify-center">
+        <div
+          ref={stripRef}
+          className="w-full h-full flex items-center gap-5 sm:gap-8 px-5 sm:px-8 md:px-14 overflow-x-auto overflow-y-hidden snap-x snap-mandatory no-scrollbar"
+        >
+          {photos.map((photo, i) => (
+            <motion.button
+              type="button"
+              key={photo.id}
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.45, delay: Math.min(i * 0.025, 0.25), ease: [0.22, 1, 0.36, 1] }}
+              onClick={() => onSelect(i)}
+              data-cursor-text="VIEW"
+              className="group relative shrink-0 h-[62vh] max-h-[560px] w-[78vw] sm:w-[46vw] md:w-auto md:aspect-[4/5] rounded-2xl overflow-hidden border border-[var(--hairline)] bg-[var(--bg-subtle)] shadow-[var(--shadow-card)] snap-center cursor-pointer text-left"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={photo.src}
+                alt={photo.alt}
+                loading={i < 4 ? 'eager' : 'lazy'}
+                className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/10 opacity-80 group-hover:opacity-100 transition-opacity" />
+
+              <div className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <Maximize2 className="w-3.5 h-3.5" />
+              </div>
+
+              <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-2 text-white">
+                <div>
+                  <div className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#D4AF37] tabular-nums">
+                    № {String(i + 1).padStart(3, '0')} · {photo.mood}
+                  </div>
+                  <div className="font-display text-base font-bold tracking-tight mt-0.5">
+                    {photo.dateLabel}
+                  </div>
+                </div>
+                {photo.isEdit && (
+                  <span className="px-2 py-0.5 rounded-full bg-[#D4AF37]/25 border border-[#D4AF37]/50 font-mono text-[9px] tracking-[0.16em] uppercase text-[#F7DC88]">
+                    Grade
+                  </span>
+                )}
+              </div>
+            </motion.button>
+          ))}
+          <div className="shrink-0 w-4 md:w-12" />
+        </div>
+
+        {/* Strip Scroll Progress Bar */}
+        <div className="px-5 sm:px-8 md:px-14 mt-4 flex items-center gap-4">
+          <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-[var(--ink-muted)] shrink-0 tabular-nums">
+            {String(Math.min(photos.length, Math.max(1, Math.round(stripProgress * (photos.length - 1)) + 1))).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}
+          </span>
+          <div className="relative flex-1 h-[2px] rounded-full bg-[var(--hairline-strong)] overflow-hidden">
+            <div
+              className="absolute inset-y-0 left-0 rounded-full bg-[var(--accent)] transition-[width] duration-150"
+              style={{ width: `${Math.max(4, stripProgress * 100)}%` }}
+            />
+          </div>
+          <span className="hidden sm:inline font-mono text-[10px] tracking-[0.2em] uppercase text-[var(--ink-muted)] shrink-0">
+            Scroll to pan →
+          </span>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div 
-      ref={containerRef}
-      className="w-full h-full flex flex-col md:flex-row items-center md:items-end gap-8 md:gap-16 px-6 md:px-32 py-24 md:py-32 overflow-y-auto md:overflow-x-auto md:overflow-y-hidden [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none'] snap-y md:snap-x snap-mandatory"
-    >
-      {/* Introduction text in the filmstrip */}
-      <div className="shrink-0 w-full md:w-[40vw] flex flex-col justify-center snap-start h-[60vh] md:h-auto">
-        <motion.p 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.2 }}
-          className="text-neon-cyan/70 uppercase tracking-[0.3em] text-xs font-mono mb-4"
-        >
-          Volume 01
-        </motion.p>
-        <motion.h1 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.3 }}
-          className="text-5xl md:text-7xl font-display font-bold text-white tracking-tighter leading-tight mb-8"
-        >
-          THE<br/>ARCHIVE
-        </motion.h1>
-      </div>
-
+    <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
       {photos.map((photo, i) => (
-        <motion.div
+        <motion.button
+          type="button"
           key={photo.id}
-          initial={{ opacity: 0, filter: 'blur(10px)' }}
-          whileInView={{ opacity: 1, filter: 'blur(0px)' }}
-          viewport={{ once: true, margin: "200px" }}
-          transition={{ duration: 0.8, delay: 0.1 }}
-          className="shrink-0 w-[90vw] md:w-auto h-auto md:h-[70vh] max-h-[80vh] flex flex-col gap-4 group cursor-pointer snap-center"
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '100px' }}
+          transition={{ duration: 0.48, delay: (i % 4) * 0.04, ease: [0.22, 1, 0.36, 1] }}
           onClick={() => onSelect(i)}
           data-cursor-text="VIEW"
+          className="group flex flex-col rounded-2xl overflow-hidden border border-[var(--hairline)] bg-[var(--surface)] backdrop-blur-sm hover:border-[var(--accent)]/55 transition-colors duration-300 shadow-[var(--shadow-card)] text-left cursor-pointer"
         >
-          <div className="relative w-full h-full overflow-hidden bg-[#111111]">
-            <img 
+          <div className="relative w-full aspect-[4/5] overflow-hidden bg-[var(--bg-subtle)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
               src={photo.src}
               alt={photo.alt}
-              loading="lazy"
-              className="w-full h-full object-cover md:object-contain object-bottom transition-transform duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
-              style={{ maxHeight: 'inherit' }}
+              loading={i < 8 ? 'eager' : 'lazy'}
+              className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
             />
-            {/* Dark gradient overlay that lifts on hover */}
-            <div className="absolute inset-0 bg-black/30 group-hover:bg-transparent transition-colors duration-700 pointer-events-none" />
+
+            <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-300 pointer-events-none" />
+
+            <div className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-250">
+              <Maximize2 className="w-3 h-3" />
+            </div>
+
+            {photo.isEdit && (
+              <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-[#D4AF37]/40 font-mono text-[9px] tracking-[0.16em] uppercase text-[#F5D678]">
+                Edit
+              </span>
+            )}
           </div>
-          
-          <div className="flex justify-between items-center opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-            <span className="font-mono text-[10px] tracking-widest uppercase text-white/50">
-              {String(i + 1).padStart(3, '0')}
+
+          <div className="px-3 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2 border-t border-[var(--hairline)]">
+            <div className="min-w-0">
+              <div className="font-display text-xs sm:text-sm font-bold text-[var(--ink)] truncate">
+                {photo.dateLabel}
+              </div>
+              <div className="font-mono text-[9px] sm:text-[10px] tracking-[0.14em] uppercase text-[var(--ink-muted)] truncate mt-0.5">
+                {photo.mood}
+              </div>
+            </div>
+            <span className="font-mono text-[10px] tabular-nums text-[var(--accent)] shrink-0">
+              №{String(i + 1).padStart(2, '0')}
             </span>
           </div>
-        </motion.div>
+        </motion.button>
       ))}
-
-      {/* End spacer */}
-      <div className="shrink-0 w-8 md:w-32 h-full" />
     </div>
   );
 };

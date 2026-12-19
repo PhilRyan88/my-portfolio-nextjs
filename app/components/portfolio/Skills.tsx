@@ -1,207 +1,314 @@
+'use client';
+
 import { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { LayoutGrid, Sparkles } from 'lucide-react';
 import Matter from 'matter-js';
-import { 
-  SiHtml5, SiCss, SiJavascript, SiTailwindcss, 
-  SiReact, SiNextdotjs, SiNodedotjs, SiExpress, 
-  SiNestjs, SiFastify, SiMongodb, SiSolidity 
+import {
+  SiHtml5,
+  SiCss,
+  SiJavascript,
+  SiTailwindcss,
+  SiReact,
+  SiNextdotjs,
+  SiNodedotjs,
+  SiExpress,
+  SiNestjs,
+  SiFastify,
+  SiMongodb,
+  SiSolidity,
 } from 'react-icons/si';
 
-const skills = [
-  { name: 'HTML5', icon: SiHtml5, color: '#E34F26' },
-  { name: 'CSS3', icon: SiCss, color: '#1572B6' },
-  { name: 'JavaScript', icon: SiJavascript, color: '#F7DF1E' },
-  { name: 'Tailwind', icon: SiTailwindcss, color: '#06B6D4' },
-  { name: 'React', icon: SiReact, color: '#61DAFB' },
-  { name: 'Next.js', icon: SiNextdotjs, color: '#000000' },
-  { name: 'Node.js', icon: SiNodedotjs, color: '#339933' },
-  { name: 'Express', icon: SiExpress, color: '#000000' },
-  { name: 'NestJS', icon: SiNestjs, color: '#E0234E' },
-  { name: 'Fastify', icon: SiFastify, color: '#000000' },
-  { name: 'MongoDB', icon: SiMongodb, color: '#47A248' },
-  { name: 'Solidity', icon: SiSolidity, color: '#363636' }
+interface SkillItem {
+  name: string;
+  category: 'Frontend' | 'Backend' | 'Data & Web3';
+  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
+  color: string;
+  monoAdapt?: boolean;
+}
+
+const skills: SkillItem[] = [
+  { name: 'HTML5', category: 'Frontend', icon: SiHtml5, color: '#E34F26' },
+  { name: 'CSS3', category: 'Frontend', icon: SiCss, color: '#1572B6' },
+  { name: 'JavaScript', category: 'Frontend', icon: SiJavascript, color: '#EAB308' },
+  { name: 'Tailwind', category: 'Frontend', icon: SiTailwindcss, color: '#06B6D4' },
+  { name: 'React', category: 'Frontend', icon: SiReact, color: '#0EA5E9' },
+  { name: 'Next.js', category: 'Frontend', icon: SiNextdotjs, color: 'var(--ink)', monoAdapt: true },
+  { name: 'Node.js', category: 'Backend', icon: SiNodedotjs, color: '#22C55E' },
+  { name: 'Express', category: 'Backend', icon: SiExpress, color: 'var(--ink)', monoAdapt: true },
+  { name: 'NestJS', category: 'Backend', icon: SiNestjs, color: '#E0234E' },
+  { name: 'Fastify', category: 'Backend', icon: SiFastify, color: 'var(--ink)', monoAdapt: true },
+  { name: 'MongoDB', category: 'Data & Web3', icon: SiMongodb, color: '#16A34A' },
+  { name: 'Solidity', category: 'Data & Web3', icon: SiSolidity, color: 'var(--accent)', monoAdapt: true },
 ];
 
 export const Skills = () => {
+  const [mode, setMode] = useState<'physics' | 'grid'>('physics');
   const sceneRef = useRef<HTMLDivElement>(null);
   const [hasStarted, setHasStarted] = useState(false);
   const isPaused = useRef(false);
 
-  // Trigger physics when scrolled into view, and pause when out of view
+  // Respect prefers-reduced-motion by defaulting to calm Grid view
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setHasStarted(true);
-        isPaused.current = false;
-      } else {
-        isPaused.current = true;
-      }
-    }, { threshold: 0.1 });
-    
-    if (sceneRef.current) observer.observe(sceneRef.current);
-    return () => observer.disconnect();
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setMode('grid');
+    };
+    const raf = requestAnimationFrame(() => {
+      if (mq.matches) setMode('grid');
+    });
+    mq.addEventListener('change', onChange);
+    return () => {
+      cancelAnimationFrame(raf);
+      mq.removeEventListener('change', onChange);
+    };
   }, []);
 
+  // Trigger physics only when scrolled into view
   useEffect(() => {
-    if (!sceneRef.current || !hasStarted) return;
+    if (mode !== 'physics') return;
+    const node = sceneRef.current;
+    if (!node) return;
 
-    const Engine = Matter.Engine,
-          Runner = Matter.Runner,
-          MouseConstraint = Matter.MouseConstraint,
-          Mouse = Matter.Mouse,
-          World = Matter.World,
-          Bodies = Matter.Bodies;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setHasStarted(true);
+          isPaused.current = false;
+        } else {
+          isPaused.current = true;
+        }
+      },
+      { threshold: 0.1 }
+    );
 
-    // Create engine
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [mode]);
+
+  useEffect(() => {
+    if (mode !== 'physics' || !sceneRef.current || !hasStarted) return;
+
+    const { Engine, Runner, MouseConstraint, Mouse, World, Bodies, Body } = Matter;
+    const container = sceneRef.current;
+
     const engine = Engine.create();
     const world = engine.world;
-    
-    // Get container dimensions
-    const width = sceneRef.current.clientWidth;
-    const height = sceneRef.current.clientHeight;
+    engine.gravity.y = 1.15;
 
-    // Set a realistic gravity for dropping
-    engine.gravity.y = 1.2;
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    const isMobile = width < 768;
+    const radius = isMobile ? 38 : 52;
 
-    // Boundaries: Tight 4-wall box to prevent balls from flying out
     const wallOptions = { isStatic: true, render: { visible: false } };
     const ground = Bodies.rectangle(width / 2, height + 50, width * 2, 100, wallOptions);
     const wallLeft = Bodies.rectangle(-50, height / 2, 100, height * 2, wallOptions);
     const wallRight = Bodies.rectangle(width + 50, height / 2, 100, height * 2, wallOptions);
-    const ceiling = Bodies.rectangle(width / 2, -50, width * 2, 100, wallOptions); // Actual ceiling
-
+    const ceiling = Bodies.rectangle(width / 2, -50, width * 2, 100, wallOptions);
     World.add(world, [ground, wallLeft, wallRight, ceiling]);
 
-    // Create DOM-synced bodies for each skill
-    const isMobile = width < 768;
-    const radius = isMobile ? 40 : 55; // Adjust circle size for mobile
-
     const bodies = skills.map((_, i) => {
-      return Bodies.circle(
-        width / 2 + (Math.random() * 200 - 100), // Random horizontal cluster
-        Math.random() * (height / 2), // Spawn inside the box
-        radius,
-        {
-          restitution: 0.8, // Bounciness
-          friction: 0.005,
-          density: 0.04,
-          render: { visible: false } // We render via DOM
-        }
-      );
+      const col = i % (isMobile ? 3 : 6);
+      const x = ((col + 0.5) / (isMobile ? 3 : 6)) * width + (Math.random() * 24 - 12);
+      const y = 60 + Math.floor(i / (isMobile ? 3 : 6)) * (radius * 2.1);
+      return Bodies.circle(x, y, radius, {
+        restitution: 0.72,
+        friction: 0.01,
+        density: 0.035,
+        render: { visible: false },
+      });
     });
 
     World.add(world, bodies);
 
-    // Enable mouse control on all devices (mobile + desktop)
-    const mouse = Mouse.create(sceneRef.current);
+    const mouse = Mouse.create(container);
     const mouseConstraint = MouseConstraint.create(engine, {
-      mouse: mouse,
-      constraint: {
-        stiffness: 0.2,
-        render: { visible: false }
-      }
+      mouse,
+      constraint: { stiffness: 0.2, render: { visible: false } },
     });
-    
-    // Override matter.js hijacking all touch events
-    // pan-y allows vertical scrolling on mobile while still letting us grab balls!
+
     mouse.element.style.touchAction = 'pan-y';
-    mouse.element.style.pointerEvents = 'auto';
-    
-    // Fix scroll bug when touching the canvas on desktop
-    mouse.element.removeEventListener("mousewheel", (mouse as any).mousewheel);
-    mouse.element.removeEventListener("DOMMouseScroll", (mouse as any).mousewheel);
-    
+    // Prevent Matter.js from hijacking wheel scrolling
+    const mouseAny = mouse as unknown as { mousewheel?: EventListener };
+    if (mouseAny.mousewheel) {
+      mouse.element.removeEventListener('mousewheel', mouseAny.mousewheel);
+      mouse.element.removeEventListener('DOMMouseScroll', mouseAny.mousewheel);
+      mouse.element.removeEventListener('wheel', mouseAny.mousewheel);
+    }
+
     World.add(world, mouseConstraint);
 
-    // Run the engine
     const runner = Runner.create();
     Runner.run(runner, engine);
 
-    // Sync DOM
-    let animationFrameId: number;
+    let rafId = 0;
     const updateDOM = () => {
-      runner.enabled = !isPaused.current; // Pause physics calculations when off-screen
-
+      runner.enabled = !isPaused.current;
       if (!isPaused.current) {
         bodies.forEach((body, i) => {
           const el = document.getElementById(`skill-node-${i}`);
           const iconEl = document.getElementById(`skill-icon-${i}`);
           if (el && iconEl) {
-            // Translate the sphere container (Keeps the 3D light source static)
-            el.style.transform = `translate(${body.position.x - radius}px, ${body.position.y - radius}px)`;
-            // Rotate ONLY the icon inside it
+            el.style.transform = `translate3d(${body.position.x - radius}px, ${body.position.y - radius}px, 0)`;
             iconEl.style.transform = `rotate(${body.angle}rad)`;
           }
         });
       }
-      animationFrameId = requestAnimationFrame(updateDOM);
+      rafId = requestAnimationFrame(updateDOM);
     };
     updateDOM();
 
-    // Handle window resize dynamically
     const handleResize = () => {
-      const newWidth = sceneRef.current?.clientWidth || window.innerWidth;
-      const newHeight = sceneRef.current?.clientHeight || window.innerHeight;
-      
-      // Update walls
-      Matter.Body.setPosition(ground, { x: newWidth / 2, y: newHeight + 50 });
-      Matter.Body.setPosition(wallRight, { x: newWidth + 50, y: newHeight / 2 });
-      Matter.Body.setPosition(ceiling, { x: newWidth / 2, y: -50 });
+      const w = container.clientWidth || window.innerWidth;
+      const h = container.clientHeight || window.innerHeight;
+      Body.setPosition(ground, { x: w / 2, y: h + 50 });
+      Body.setPosition(wallRight, { x: w + 50, y: h / 2 });
+      Body.setPosition(ceiling, { x: w / 2, y: -50 });
     };
     window.addEventListener('resize', handleResize);
 
     return () => {
       window.removeEventListener('resize', handleResize);
-      cancelAnimationFrame(animationFrameId);
+      cancelAnimationFrame(rafId);
       Runner.stop(runner);
       Engine.clear(engine);
       World.clear(world, false);
     };
-  }, [hasStarted]);
+  }, [hasStarted, mode]);
 
   return (
-    <section id="skills" className="w-full pt-20 md:pt-32 pb-0 bg-[#0a0a0a] overflow-hidden flex flex-col relative">
-      <div className="absolute top-32 md:top-40 left-6 md:left-16 z-20 pointer-events-none">
-        <h2 className="text-4xl md:text-6xl font-display font-bold text-white tracking-tighter">
-          TECH STACK
-        </h2>
-        <p className="hidden md:block text-neon-cyan/70 font-mono text-sm uppercase tracking-widest mt-4 animate-pulse">
-          Grab and throw to interact
-        </p>
-      </div>
-      
-      {/* Physics Container */}
-      <div ref={sceneRef} className="w-full mt-24 md:mt-0 relative z-10 h-[60vh] md:h-[70vh]">
-        {skills.map((skill, i) => (
-          <div 
-            key={i}
-            id={`skill-node-${i}`}
-            className="group/ball absolute top-0 left-0 flex flex-col items-center justify-center rounded-full select-none touch-none cursor-pointer"
-            style={{ 
-              width: 'var(--size)', 
-              height: 'var(--size)',
-              '--size': 'clamp(80px, 9vw, 110px)',
-              // Upgraded Photorealistic 3D Sphere CSS
-              background: 'radial-gradient(circle at 30% 30%, #ffffff 0%, #e6e6e6 30%, #b3b3b3 70%, #666666 100%)',
-              boxShadow: 'inset -15px -15px 25px rgba(0,0,0,0.4), inset 10px 10px 20px rgba(255,255,255,0.9), 10px 20px 35px rgba(0,0,0,0.6)',
-            } as React.CSSProperties}
-          >
-            {/* Hover Tooltip - strictly outside the rotating icon container */}
-            <div 
-              className="absolute -top-14 opacity-0 group-hover/ball:opacity-100 transition-opacity duration-300 pointer-events-none whitespace-nowrap bg-black/80 backdrop-blur-md px-3 py-1.5 rounded-lg text-xs font-mono text-white border border-white/10 shadow-[0_4px_20px_rgba(0,0,0,0.5)] z-50"
-              style={{ transform: 'rotate(0deg)' }}
-            >
-              {skill.name}
-            </div>
-
-            {/* Rotating Icon Container */}
-            <div id={`skill-icon-${i}`} className="flex items-center justify-center w-full h-full">
-              <skill.icon 
-                className="w-1/2 h-1/2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] transition-transform duration-300 hover:scale-110" 
-                style={{ color: skill.color }}
-              />
-            </div>
+    <section
+      id="skills"
+      className="relative w-full py-24 md:py-32 px-5 sm:px-8 md:px-14 lg:px-16 overflow-hidden border-t border-[var(--hairline)]"
+    >
+      <div className="max-w-[1320px] mx-auto">
+        {/* Header & View Mode Switcher */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10 md:mb-12">
+          <div>
+            <p className="font-mono text-[11px] tracking-[0.24em] uppercase text-[var(--accent)] mb-3">
+              05 · Core Capabilities
+            </p>
+            <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-[-0.03em] text-[var(--ink)]">
+              Tech Stack
+            </h2>
           </div>
-        ))}
+
+          <div className="inline-flex items-center p-1 rounded-full border border-[var(--hairline)] bg-[var(--surface)] backdrop-blur-md self-start sm:self-auto">
+            <button
+              type="button"
+              onClick={() => setMode('physics')}
+              className={`relative inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono text-[10px] tracking-[0.16em] uppercase transition-colors cursor-pointer ${
+                mode === 'physics' ? 'text-[var(--accent-ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+              }`}
+            >
+              {mode === 'physics' && (
+                <motion.span
+                  layoutId="skillsModePill"
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 rounded-full bg-[var(--accent)]"
+                />
+              )}
+              <Sparkles className="relative z-10 w-3 h-3" />
+              <span className="relative z-10">Physics</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMode('grid')}
+              className={`relative inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono text-[10px] tracking-[0.16em] uppercase transition-colors cursor-pointer ${
+                mode === 'grid' ? 'text-[var(--accent-ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+              }`}
+            >
+              {mode === 'grid' && (
+                <motion.span
+                  layoutId="skillsModePill"
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 rounded-full bg-[var(--accent)]"
+                />
+              )}
+              <LayoutGrid className="relative z-10 w-3 h-3" />
+              <span className="relative z-10">Index</span>
+            </button>
+          </div>
+        </div>
+
+        <AnimatePresence mode="wait">
+          {mode === 'physics' ? (
+            <motion.div
+              key="physics-view"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="relative rounded-3xl border border-[var(--hairline)] bg-[var(--bg-subtle)]/70 backdrop-blur-md overflow-hidden"
+            >
+              <div className="absolute inset-0 atelier-grid-bg opacity-60 pointer-events-none" />
+              <div className="absolute top-4 left-5 right-5 flex items-center justify-between pointer-events-none z-20 font-mono text-[10px] tracking-[0.18em] uppercase text-[var(--ink-muted)]">
+                <span>Interactive Playground</span>
+                <span className="text-[var(--accent)] hidden sm:inline">Grab &amp; toss tokens</span>
+              </div>
+
+              <div
+                ref={sceneRef}
+                className="w-full relative z-10 h-[52vh] min-h-[380px] max-h-[540px] cursor-grab active:cursor-grabbing"
+              >
+                {skills.map((skill, i) => (
+                  <div
+                    key={skill.name}
+                    id={`skill-node-${i}`}
+                    className="group/ball absolute top-0 left-0 flex flex-col items-center justify-center rounded-full select-none border border-[var(--hairline-strong)]"
+                    style={{
+                      width: 'var(--size)',
+                      height: 'var(--size)',
+                      '--size': 'clamp(76px, 8.5vw, 104px)',
+                      background: 'var(--sphere-bg)',
+                      boxShadow: 'var(--sphere-shadow)',
+                    } as React.CSSProperties}
+                  >
+                    <div className="absolute -top-11 opacity-0 group-hover/ball:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap bg-[var(--surface-strong)] backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-mono tracking-wider text-[var(--ink)] border border-[var(--hairline-strong)] shadow-lg z-50">
+                      {skill.name}
+                    </div>
+                    <div id={`skill-icon-${i}`} className="flex items-center justify-center w-full h-full">
+                      <skill.icon
+                        className="w-[46%] h-[46%]"
+                        style={{ color: skill.color }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="grid-view"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"
+            >
+              {skills.map((skill) => (
+                <div
+                  key={skill.name}
+                  className="group p-5 rounded-2xl atelier-card hover:border-[var(--accent)]/45 transition-colors duration-250 flex items-center gap-4"
+                >
+                  <div className="w-11 h-11 rounded-xl border border-[var(--hairline)] bg-[var(--bg-subtle)] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <skill.icon className="w-5 h-5" style={{ color: skill.color }} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-display text-base font-bold text-[var(--ink)] truncate">
+                      {skill.name}
+                    </div>
+                    <div className="font-mono text-[9px] tracking-[0.18em] uppercase text-[var(--ink-muted)] mt-0.5">
+                      {skill.category}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </section>
   );

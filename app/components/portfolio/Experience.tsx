@@ -1,3 +1,5 @@
+'use client';
+
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 
@@ -6,118 +8,154 @@ const timelineData = [
     year: '2019 — 2023',
     title: 'B.Tech in Computer Science',
     role: 'Sree Buddha College of Engineering',
-    description: 'Built a strong foundation in computer science, software engineering principles, and data structures. Developed early programming skills and architectural understanding.',
+    description:
+      'Built a strong foundation in computer science, software engineering principles, and data structures. Developed early programming discipline and architectural understanding.',
   },
   {
-    year: '2023 — March 2025',
+    year: '2023 — Mar 2025',
     title: 'Independent Freelancer',
     role: 'Creative Web & Design',
-    description: 'Operated as a freelancer in parallel with studies and training. Designed and engineered custom digital solutions, mastering visual storytelling and client-driven web development.',
+    description:
+      'Operated independently in parallel with studies and training. Designed and engineered custom digital solutions, mastering visual storytelling and client-driven web delivery.',
   },
   {
-    year: 'April 2024 — June 2024',
+    year: 'Apr 2024 — Jun 2024',
     title: 'Blockchain Developer Intern',
     role: 'Kerala Blockchain Academy',
-    description: 'Single-handedly developed a fully functional Decentralized Crowdfunding Application from scratch. Completed an intense 3-month contract focused on Web3 upskilling and smart contract ecosystems.',
+    description:
+      'Single-handedly built a Decentralized Crowdfunding Application from scratch during an intensive 3-month sprint focused on Web3 architecture and smart contract ecosystems.',
   },
   {
-    year: 'July 2024 — March 2025',
+    year: 'Jul 2024 — Mar 2025',
     title: 'MERN Stack Engineering',
     role: 'Jspiders Bangalore',
-    description: 'Underwent rigorous professional training in the MERN stack (MongoDB, Express, React, Node.js), transitioning from theoretical computer science to modern, production-ready full-stack web development.',
+    description:
+      'Completed rigorous professional training in MongoDB, Express, React, and Node.js—bridging core computer science theory with production-ready full-stack engineering.',
   },
   {
-    year: 'April 2025 — June 2025',
+    year: 'Apr 2025 — Jun 2025',
     title: 'Software Engineer Intern',
-    role: 'Lean Transition Solutions (Technopark)',
-    description: 'Joined the core engineering team for a 3-month internship in Trivandrum. Contributed to enterprise software solutions and honed agile development practices in a corporate environment.',
+    role: 'Lean Transition Solutions · Technopark',
+    description:
+      'Joined the core engineering team for a 3-month internship in Trivandrum, contributing to enterprise software solutions and sharpening agile delivery habits.',
   },
   {
-    year: 'July 2025 — Present',
+    year: 'Jul 2025 — Present',
     title: 'Junior Software Engineer',
     role: 'Lean Transition Solutions',
-    description: 'Transitioned to a full-time engineering role. Currently developing scalable software solutions, optimizing architectures, and driving frontend innovations in a fast-paced enterprise tech environment.',
+    description:
+      'Transitioned full-time to build scalable software solutions, refine frontend architectures, and ship thoughtful engineering inside a fast-moving enterprise team.',
+    current: true,
   },
 ];
 
 export const Experience = () => {
   const containerRef = useRef<HTMLDivElement>(null);
-  
-  // Track scroll progress through this component
+
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ["start center", "end center"]
+    offset: ['start 70%', 'end 65%'],
   });
 
-  // Calculate the height of the glowing line based on scroll
-  const lineHeight = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
+  const lineScaleY = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
   return (
-    <section id="experience" ref={containerRef} className="w-full py-32 bg-[#030305] relative overflow-hidden">
-      
-      {/* Background ambient glow - Hidden on mobile to prevent extreme scroll lag */}
-      <div className="hidden md:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-neon-cyan/5 rounded-full blur-[120px] pointer-events-none" />
-
-      <div className="relative z-10 max-w-6xl mx-auto px-6 md:px-16">
-        <div className="mb-24 md:text-center">
-          <h2 className="text-4xl md:text-6xl font-display font-bold text-white tracking-tighter mb-4">
-            JOURNEY
-          </h2>
-          <p className="text-neon-cyan/70 uppercase tracking-widest text-sm font-mono animate-pulse">
+    <section
+      id="experience"
+      ref={containerRef}
+      className="relative w-full py-24 md:py-36 px-5 sm:px-8 md:px-14 lg:px-16 overflow-hidden border-t border-[var(--hairline)]"
+    >
+      <div className="relative z-10 max-w-[1160px] mx-auto">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-16 md:mb-24">
+          <div>
+            <p className="font-mono text-[11px] tracking-[0.24em] uppercase text-[var(--accent)] mb-3">
+              04 · Career Chronology
+            </p>
+            <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-[-0.03em] text-[var(--ink)]">
+              Journey
+            </h2>
+          </div>
+          <p className="font-mono text-xs tracking-[0.2em] uppercase text-[var(--ink-muted)] tabular-nums">
             2019 — Present
           </p>
         </div>
 
+        {/* Timeline */}
         <div className="relative">
-          {/* The Track (Background Line) */}
-          <div className="absolute left-[20px] md:left-1/2 top-0 bottom-0 w-[2px] bg-white/10 md:-translate-x-1/2" />
-          
-          {/* The Glowing Line (Foreground Line) */}
-          <motion.div 
-            className="absolute left-[20px] md:left-1/2 top-0 w-[2px] bg-gradient-to-b from-neon-cyan to-neon-violet md:-translate-x-1/2 shadow-[0_0_15px_rgba(0,240,255,0.5)]"
-            style={{ height: lineHeight }}
+          {/* Background track */}
+          <div className="absolute left-[11px] md:left-1/2 top-2 bottom-2 w-[1px] bg-[var(--hairline-strong)] md:-translate-x-1/2" />
+
+          {/* Scroll-linked accent line (compositor scaleY) */}
+          <motion.div
+            aria-hidden="true"
+            className="absolute left-[11px] md:left-1/2 top-2 bottom-2 w-[2px] md:-translate-x-1/2 origin-top rounded-full"
+            style={{
+              scaleY: lineScaleY,
+              background: 'linear-gradient(to bottom, var(--accent), var(--accent-muted))',
+            }}
           />
 
-          {/* Timeline Nodes */}
-          <div className="flex flex-col gap-24 relative">
+          <div className="flex flex-col gap-10 sm:gap-14 md:gap-20 relative">
             {timelineData.map((item, index) => {
               const isEven = index % 2 === 0;
-              
+
               return (
-                <div key={index} className={`flex flex-col md:flex-row items-start md:items-center w-full ${isEven ? 'md:flex-row-reverse' : ''}`}>
-                  
-                  {/* Glowing Dot */}
-                  <div className="absolute left-[20px] md:left-1/2 md:-translate-x-1/2 w-3 h-3 rounded-full bg-[#030305] border-2 border-neon-cyan z-20 shadow-[0_0_10px_rgba(0,240,255,0.8)] mt-2 md:mt-0" />
-                  
-                  {/* Content Card */}
-                  <div className={`w-full md:w-1/2 pl-12 md:pl-0 ${isEven ? 'md:pr-16 text-left md:text-right' : 'md:pl-16 text-left'}`}>
-                    <motion.div 
-                      initial={{ opacity: 0, y: 30 }}
+                <div
+                  key={item.title}
+                  className={`relative flex flex-col md:flex-row items-start w-full ${
+                    isEven ? 'md:flex-row-reverse' : ''
+                  }`}
+                >
+                  {/* Node Marker */}
+                  <div
+                    className={`absolute left-[11px] md:left-1/2 -translate-x-1/2 top-7 w-3 h-3 rounded-full z-20 transition-colors ${
+                      item.current
+                        ? 'bg-[var(--accent)] ring-4 ring-[var(--accent-soft)]'
+                        : 'bg-[var(--bg)] border-2 border-[var(--accent)]'
+                    }`}
+                  />
+
+                  {/* Card */}
+                  <div
+                    className={`w-full md:w-1/2 pl-9 sm:pl-11 md:pl-0 ${
+                      isEven ? 'md:pr-12 lg:pr-16' : 'md:pl-12 lg:pl-16'
+                    }`}
+                  >
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
                       whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, margin: "-100px" }}
-                      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                      className="p-8 rounded-2xl bg-white/[0.02] border border-white/5 backdrop-blur-md hover:bg-white/[0.04] hover:border-neon-cyan/30 transition-all duration-500 group"
+                      viewport={{ once: true, margin: '-70px' }}
+                      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                      className="group p-6 sm:p-8 rounded-2xl atelier-card hover:border-[var(--accent)]/45 transition-colors duration-300"
                     >
-                      <div className="font-mono text-neon-cyan text-sm tracking-widest mb-2 group-hover:text-neon-violet transition-colors duration-500">
-                        {item.year}
+                      <div className="flex items-center justify-between gap-3 mb-3">
+                        <span className="font-mono text-[11px] tracking-[0.18em] uppercase text-[var(--accent)] tabular-nums">
+                          {item.year}
+                        </span>
+                        {item.current && (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--accent-soft)] font-mono text-[9px] tracking-[0.18em] uppercase text-[var(--accent)]">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-live)]" />
+                            Current
+                          </span>
+                        )}
                       </div>
-                      <h3 className="text-2xl font-bold text-white mb-1 tracking-tight">
+
+                      <h3 className="font-display text-xl sm:text-2xl font-bold text-[var(--ink)] tracking-tight">
                         {item.title}
                       </h3>
-                      <div className="text-sm font-semibold text-gray-400 mb-4 uppercase tracking-wider">
+                      <div className="mt-1 font-mono text-[11px] tracking-[0.14em] uppercase text-[var(--ink-muted)]">
                         {item.role}
                       </div>
-                      <p className="text-gray-500 leading-relaxed text-sm md:text-base">
+                      <p className="mt-4 text-sm sm:text-[15px] text-[var(--ink-secondary)] leading-relaxed font-sans">
                         {item.description}
                       </p>
                     </motion.div>
                   </div>
-
                 </div>
               );
             })}
           </div>
-
         </div>
       </div>
     </section>

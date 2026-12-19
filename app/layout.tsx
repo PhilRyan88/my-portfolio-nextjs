@@ -1,19 +1,35 @@
 import type { Metadata } from 'next';
-import { Inter, Syne, Space_Grotesk, Archivo_Black, Orbitron, Sacramento } from 'next/font/google';
+import { Inter, Syne, Space_Grotesk, Sacramento } from 'next/font/google';
 import './globals.css';
 import { CustomCursor } from './components/ui/CustomCursor';
+import { ThemeProvider } from './components/ui/ThemeProvider';
+import { AtmosphericBackground } from './components/ui/AtmosphericBackground';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
-const syne = Syne({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'], variable: '--font-syne' });
-const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], weight: ['300', '400', '500', '600', '700'], variable: '--font-space' });
-const archivoBlack = Archivo_Black({ subsets: ['latin'], weight: ['400'], variable: '--font-archivo-black' });
-const orbitron = Orbitron({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'], variable: '--font-orbitron' });
-const signature = Sacramento({ subsets: ['latin'], weight: ['400'], variable: '--font-signature' });
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+const syne = Syne({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'], variable: '--font-syne', display: 'swap' });
+const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], weight: ['300', '400', '500', '600', '700'], variable: '--font-space', display: 'swap' });
+const signature = Sacramento({ subsets: ['latin'], weight: ['400'], variable: '--font-signature', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: 'Aditya S Sooraj | Software Engineer',
-  description: 'Portfolio.',
+  title: 'Aditya S Sooraj | Software Engineer & Visual Storyteller',
+  description: 'Interactive portfolio of Aditya S Sooraj — Software Engineer, Blockchain Builder, Photographer, and Cinematographer.',
 };
+
+const themeInitScript = `
+(function() {
+  try {
+    var key = 'asooraj-theme';
+    var stored = localStorage.getItem(key);
+    var prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+    var theme = (stored === 'light' || stored === 'dark') ? stored : (prefersLight ? 'light' : 'dark');
+    var root = document.documentElement;
+    root.setAttribute('data-theme', theme);
+    root.classList.toggle('dark', theme === 'dark');
+    root.classList.toggle('light', theme === 'light');
+    root.style.colorScheme = theme;
+  } catch (e) {}
+})();
+`;
 
 export default function RootLayout({
   children,
@@ -21,19 +37,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="scroll-smooth">
-      <body className={`${inter.variable} ${syne.variable} ${spaceGrotesk.variable} ${archivoBlack.variable} ${orbitron.variable} ${signature.variable} font-sans bg-[#030305] text-white antialiased relative selection:bg-[#00F0FF] selection:text-black`}>
-        {/* Persistent Noise Overlay for Cinematic Texture */}
-        <div className="fixed inset-0 z-0 pointer-events-none opacity-[0.03] mix-blend-screen bg-[url('https://upload.wikimedia.org/wikipedia/commons/7/76/1k_Dissolve_Noise_Texture.png')]" />
-        
-        {/* Ambient Gradient Orbs */}
-        <div className="fixed top-[-20%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-[#8A2BE2] opacity-[0.15] blur-[120px] pointer-events-none mix-blend-screen z-0" />
-        <div className="fixed bottom-[-20%] right-[-10%] w-[60vw] h-[60vw] rounded-full bg-[#00F0FF] opacity-[0.1] blur-[150px] pointer-events-none mix-blend-screen z-0" />
-
-        <CustomCursor />
-        <div className="relative z-10">
-          {children}
-        </div>
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body
+        className={`${inter.variable} ${syne.variable} ${spaceGrotesk.variable} ${signature.variable} font-sans antialiased relative min-h-screen`}
+      >
+        <ThemeProvider>
+          <AtmosphericBackground />
+          <CustomCursor />
+          <div className="relative z-10">{children}</div>
+        </ThemeProvider>
       </body>
     </html>
   );

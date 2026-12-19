@@ -1,19 +1,109 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
-  --color-neon-cyan: #00F0FF;
-  --color-neon-violet: #8A2BE2;
-  --color-neon-amber: #FFB800;
-  
-  --color-dark-900: #030305;
-  --color-dark-800: #0A0A0F;
-  --color-dark-700: #15151A;
+  --color-neon-cyan: var(--accent);
+  --color-neon-violet: var(--accent-muted);
+  --color-neon-amber: var(--accent);
+
+  --color-dark-900: #070709;
+  --color-dark-800: #0E0E12;
+  --color-dark-700: #16161C;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-space), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
+  --ease-atelier: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-pulse-slow: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* ===========================
+   Theme Tokens: Obsidian & Alabaster
+   =========================== */
+:root,
+[data-theme="dark"] {
+  --bg: #070709;
+  --bg-elevated: #0E0E12;
+  --bg-subtle: #111116;
+  --surface: rgba(16, 16, 21, 0.72);
+  --surface-strong: rgba(14, 14, 19, 0.88);
+  --surface-hover: rgba(26, 26, 33, 0.84);
+  --ink: #F4F2EC;
+  --ink-secondary: #C4C1B9;
+  --ink-muted: #8E8C84;
+  --hairline: rgba(244, 242, 236, 0.10);
+  --hairline-strong: rgba(244, 242, 236, 0.20);
+  --accent: #D4AF37;
+  --accent-ink: #0B0A07;
+  --accent-soft: rgba(212, 175, 55, 0.14);
+  --accent-muted: #A98B2B;
+  --status-live: #34D399;
+  --grid-line: rgba(244, 242, 236, 0.032);
+  --orb-1: rgba(212, 175, 55, 0.11);
+  --orb-2: rgba(148, 163, 184, 0.08);
+  --orb-3: rgba(56, 189, 248, 0.045);
+  --grain-opacity: 0.04;
+  --grain-blend: screen;
+  --scrim: rgba(7, 7, 9, 0.76);
+  --shadow-soft: 0 20px 50px -24px rgba(0, 0, 0, 0.75);
+  --shadow-card: 0 12px 40px -20px rgba(0, 0, 0, 0.65);
+  --sphere-bg: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.22) 0%, rgba(36, 36, 44, 0.92) 48%, rgba(12, 12, 16, 0.98) 100%);
+  --sphere-shadow: inset -10px -12px 22px rgba(0, 0, 0, 0.65), inset 6px 8px 16px rgba(255, 255, 255, 0.16), 0 14px 30px rgba(0, 0, 0, 0.55);
+  --scrollbar-thumb: rgba(244, 242, 236, 0.16);
+}
+
+[data-theme="light"] {
+  --bg: #F6F3EC;
+  --bg-elevated: #FFFFFF;
+  --bg-subtle: #ECE7DC;
+  --surface: rgba(255, 253, 249, 0.76);
+  --surface-strong: rgba(252, 250, 245, 0.92);
+  --surface-hover: rgba(255, 255, 255, 0.95);
+  --ink: #141310;
+  --ink-secondary: #3A3832;
+  --ink-muted: #68655C;
+  --hairline: rgba(20, 19, 16, 0.11);
+  --hairline-strong: rgba(20, 19, 16, 0.22);
+  --accent: #9E7410;
+  --accent-ink: #FFFDF8;
+  --accent-soft: rgba(158, 116, 16, 0.11);
+  --accent-muted: #7C5A0B;
+  --status-live: #059669;
+  --grid-line: rgba(20, 19, 16, 0.042);
+  --orb-1: rgba(212, 175, 55, 0.16);
+  --orb-2: rgba(120, 113, 108, 0.09);
+  --orb-3: rgba(180, 140, 60, 0.08);
+  --grain-opacity: 0.032;
+  --grain-blend: multiply;
+  --scrim: rgba(246, 243, 236, 0.78);
+  --shadow-soft: 0 20px 50px -24px rgba(20, 19, 16, 0.14);
+  --shadow-card: 0 10px 32px -18px rgba(20, 19, 16, 0.12);
+  --sphere-bg: radial-gradient(circle at 32% 28%, #FFFFFF 0%, #F4F1EA 52%, #DDD7CA 100%);
+  --sphere-shadow: inset -8px -10px 18px rgba(20, 19, 16, 0.10), inset 6px 8px 14px rgba(255, 255, 255, 0.92), 0 12px 26px rgba(20, 19, 16, 0.12);
+  --scrollbar-thumb: rgba(20, 19, 16, 0.18);
+}
+
+/* Smooth theme transition only on surface colors */
+html {
+  background-color: var(--bg);
+  color: var(--ink);
+  transition: background-color 0.35s var(--ease-atelier), color 0.35s var(--ease-atelier);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  overflow-x: hidden;
+  transition: background-color 0.35s var(--ease-atelier), color 0.35s var(--ease-atelier);
+}
+
+/* Hide custom cursor strictly on touch / coarse pointer devices */
+@media (hover: none), (pointer: coarse) {
+  .custom-cursor-layer {
+    display: none !important;
+  }
 }
 
 @utility scrollbar-hide {
@@ -24,40 +114,118 @@
   }
 }
 
-/* Custom Sleek Scrollbar */
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Sleek Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
+  background: var(--scrollbar-thumb);
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 240, 255, 0.5);
+  background: var(--accent);
 }
 
 @utility glass-panel {
-  background: rgba(10, 10, 15, 0.4);
-  backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+  background: var(--surface);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-card);
 }
 
-@utility text-glow {
-  text-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+@utility atelier-card {
+  background: var(--surface);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-card);
 }
 
-body {
-  background-color: #030305;
-  color: white;
-  overflow-x: hidden;
+@utility mask-image-linear-edges {
+  mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
 }
 
-/* Custom Selection */
+/* Subtle architectural grid background */
+.atelier-grid-bg {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, black 20%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, black 20%, transparent 100%);
+}
+
+/* Pure SVG inline grain (works offline with zero network requests) */
+.atelier-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--grain-blend);
+}
+
+@keyframes slowDriftA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4%, 6%, 0) scale(1.06);
+  }
+}
+
+@keyframes slowDriftB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-5%, -4%, 0) scale(1.05);
+  }
+}
+
+.atelier-orb-a {
+  animation: slowDriftA 22s ease-in-out infinite;
+}
+
+.atelier-orb-b {
+  animation: slowDriftB 28s ease-in-out infinite;
+}
+
+@keyframes terminalBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.animate-terminal-blink {
+  animation: terminalBlink 0.7s step-end infinite;
+}
+
+/* Text Selection */
 ::selection {
-  background-color: #00F0FF;
-  color: #000;
+  background-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Reduced motion safety */
+@media (prefers-reduced-motion: reduce) {
+  .atelier-orb-a,
+  .atelier-orb-b,
+  .animate-terminal-blink {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto !important;
+  }
 }

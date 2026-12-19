@@ -1,30 +1,39 @@
-import { useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+"use client";
 
-export const MagneticButton = ({ children, className }: { children: React.ReactNode; className?: string }) => {
+import { useRef } from 'react';
+import { motion, useMotionValue, useSpring } from 'framer-motion';
+
+export const MagneticButton = ({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) => {
   const ref = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const x = useSpring(rawX, { stiffness: 280, damping: 20, mass: 0.3 });
+  const y = useSpring(rawY, { stiffness: 280, damping: 20, mass: 0.3 });
 
-  const handleMouse = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!ref.current) return;
-    const { clientX, clientY } = e;
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || !ref.current) return;
     const { height, width, left, top } = ref.current.getBoundingClientRect();
-    const middleX = clientX - (left + width / 2);
-    const middleY = clientY - (top + height / 2);
-    setPosition({ x: middleX * 0.2, y: middleY * 0.2 }); // 0.2 determines the magnetic pull strength
+    rawX.set((e.clientX - (left + width / 2)) * 0.22);
+    rawY.set((e.clientY - (top + height / 2)) * 0.22);
   };
 
   const reset = () => {
-    setPosition({ x: 0, y: 0 });
+    rawX.set(0);
+    rawY.set(0);
   };
 
   return (
     <motion.div
       ref={ref}
-      onMouseMove={handleMouse}
-      onMouseLeave={reset}
-      animate={{ x: position.x, y: position.y }}
-      transition={{ type: 'spring', stiffness: 150, damping: 15, mass: 0.1 }}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={reset}
+      style={{ x, y }}
       className={`cursor-pointer ${className || ''}`}
     >
       {children}

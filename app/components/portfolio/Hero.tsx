@@ -1,17 +1,22 @@
+'use client';
+
 import { useEffect, useState, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { ArrowDownRight, Sparkles } from 'lucide-react';
 import { SplitText } from '../ui/SplitText';
 import { useAnimationStore } from '@/store/animationStore';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-gsap.registerPlugin(ScrollTrigger);
-
-const tags = ['SOFTWARE DEVELOPER','CINEMATOGRAPHER','PHOTOGRAPHER','BLOCKCHAIN DEV'];
+const roles = [
+  'Software Engineer',
+  'Full-Stack Architect',
+  'Blockchain Developer',
+  'Cinematographer',
+  'Visual Storyteller',
+];
 
 export const Hero = () => {
-  const { phase } = useAnimationStore();
-  const [tagIndex, setTagIndex] = useState(0);
+  const { phase, setIsCardExpanded } = useAnimationStore();
   const [displayedText, setDisplayedText] = useState('');
   const badgeText = 'JR. SOFTWARE ENGINEER';
   const marqueeRef = useRef<HTMLDivElement>(null);
@@ -27,17 +32,20 @@ export const Hero = () => {
       } else {
         clearInterval(interval);
       }
-    }, 100);
+    }, 65);
     return () => clearInterval(interval);
   }, [phase]);
 
   useEffect(() => {
     if (!marqueeRef.current) return;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
     const ctx = gsap.context(() => {
       tweenRef.current = gsap.to(marqueeRef.current, {
         xPercent: -50,
         repeat: -1,
-        duration: 30, // adjust duration for speed
+        duration: 36,
         ease: 'none',
       });
     });
@@ -47,99 +55,134 @@ export const Hero = () => {
   const handleMouseEnter = () => tweenRef.current?.pause();
   const handleMouseLeave = () => tweenRef.current?.play();
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setTagIndex((prev) => (prev + 1) % tags.length);
-    }, 2500);
-    return () => clearInterval(interval);
-  }, []);
-
   return (
-    <section id="hero" className="w-full min-h-[100lvh] flex flex-col justify-center px-6 md:px-16 pt-32 pb-16 relative">
-      <style>{`
-        @keyframes terminalBlink {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0; }
-        }
-        .animate-terminal-blink {
-          animation: terminalBlink 0.6s step-end infinite;
-        }
-      `}</style>
-      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_50%,_rgba(0,240,255,0.05)_0%,_transparent_60%)]" />
-      
-      <div className="relative z-10 w-full max-w-[1400px] mx-auto flex flex-col justify-between h-[70vh]">
-        
-        {/* Top Content */}
-        <div className="flex justify-between items-start font-mono text-xs md:text-sm text-gray-400 tracking-[0.2em] uppercase">
-          <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.5 }}>
-            Based in <br />
-            <span className="text-white">Oachira, Kerala</span>
-          </motion.div>
-        </div>
+    <section
+      id="hero"
+      className="relative w-full min-h-[100lvh] flex flex-col justify-between px-5 sm:px-8 md:px-14 lg:px-16 pt-24 sm:pt-28 md:pt-32 pb-8 md:pb-12 overflow-hidden"
+    >
+      {/* Subtle architectural accent radial behind headline */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[18%] left-[12%] w-[52vw] h-[52vw] max-w-[700px] max-h-[700px] rounded-full blur-[120px]"
+        style={{ background: 'radial-gradient(circle, var(--accent-soft) 0%, transparent 65%)' }}
+      />
 
-        {/* Massive Center Title */}
-        <div className="flex flex-col items-center text-center mt-12 w-full" style={{ fontFamily: 'var(--font-archivo-black)' }}>
-          <div className="relative flex flex-col items-center">
-            <motion.div 
-              initial={{ opacity: 0, x: -20 }} 
-              animate={{ opacity: 1, x: 0 }} 
-              transition={{ duration: 0.6, delay: 0.8 }}
-              className="md:absolute md:right-full md:top-[15%] md:mr-6 mb-4 md:mb-0 flex items-center px-4 py-2 border-l-4 border-[#4ADE80] bg-gradient-to-r from-[#4ADE80]/20 to-transparent whitespace-nowrap backdrop-blur-sm"
-            >
-              <span className="text-xs md:text-sm font-mono text-[#4ADE80] font-bold tracking-[0.1em] md:tracking-[0.2em] uppercase">
-                &gt; {displayedText}<span className="animate-terminal-blink font-black">_</span>
-              </span>
-            </motion.div>
-            
-            <div className="flex">
-              <SplitText 
-                text="A" 
-                className="text-[12vw] md:text-[10vw] font-bold leading-[0.8] tracking-tighter text-white" 
-                delay={0.1}
-              />
-              <SplitText 
-                text="DITYA " 
-                className="text-[12vw] md:text-[10vw] font-bold leading-[0.8] tracking-tighter text-[#FACC15]" 
-                delay={0.2}
-              />
-            </div>
+      <div className="relative z-10 w-full max-w-[1440px] mx-auto flex flex-col justify-between flex-1 gap-8">
+        {/* Top Metadata Strip */}
+        <motion.div
+          initial={{ opacity: 0, y: -12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--hairline)] pb-4"
+        >
+          <div className="flex items-center gap-4 sm:gap-6 font-mono text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-[var(--ink-muted)]">
+            <span className="flex items-center gap-2 text-[var(--ink)]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-live)]" />
+              Oachira, Kerala
+            </span>
+            <span className="hidden sm:inline tabular-nums opacity-70">09.1271° N · 76.5015° E</span>
           </div>
-          <SplitText 
-            text="SOORAJ" 
-            className="text-[15vw] md:text-[12vw] font-bold leading-[0.8] pb-[0.1em] tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-white via-gray-300 to-gray-500" 
-            delay={0.5}
-          />
-        </div>
-        
-        {/* Bottom Content with Rotating Tags */}
-        <div className="flex flex-col md:flex-row justify-between items-end mt-auto gap-8 overflow-hidden">
-          <motion.p 
-            initial={{ opacity: 0, x: -30 }} 
-            animate={{ opacity: 1, x: 0 }} 
-            transition={{ duration: 1, delay: 1 }}
-            className="max-w-xs text-sm md:text-base text-gray-400 font-sans leading-relaxed shrink-0"
+
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--hairline)] bg-[var(--surface)] backdrop-blur-md">
+            <span className="font-mono text-[10px] sm:text-[11px] tracking-[0.16em] uppercase text-[var(--accent)] font-medium tabular-nums">
+              &gt; {displayedText || 'JR. SOFTWARE ENGINEER'}
+              <span className="animate-terminal-blink font-bold">_</span>
+            </span>
+          </div>
+        </motion.div>
+
+        {/* Center Monumental Typography (left-anchored on desktop to protect 3D card sightline) */}
+        <div className="flex flex-col justify-center my-auto py-4 md:py-0 max-w-4xl">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="flex items-center gap-2.5 mb-5 md:mb-6"
           >
-            Focused on building logically and functionally accurate web applications to solve complex real-world problems.
+            <Sparkles className="w-3.5 h-3.5 text-[var(--accent)]" />
+            <span className="font-mono text-[11px] tracking-[0.24em] uppercase text-[var(--ink-muted)]">
+              Portfolio · Edition 2026
+            </span>
+          </motion.div>
+
+          <div className="font-display font-extrabold tracking-[-0.04em] leading-[0.88] select-none">
+            <div className="flex flex-wrap items-baseline">
+              <SplitText
+                text="ADITYA"
+                className="text-[clamp(3.6rem,13vw,9.5rem)] text-[var(--ink)]"
+                delay={0.08}
+              />
+              <span className="text-[clamp(3.6rem,13vw,9.5rem)] text-[var(--accent)] ml-1 sm:ml-2">.</span>
+            </div>
+            <SplitText
+              text="SOORAJ"
+              className="text-[clamp(3.6rem,13vw,9.5rem)] text-[var(--ink-secondary)] opacity-85"
+              delay={0.28}
+            />
+          </div>
+
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-6 md:mt-8 max-w-md text-sm sm:text-base md:text-lg text-[var(--ink-muted)] font-sans leading-relaxed"
+          >
+            Engineering resilient, logically accurate web systems &amp; decentralized apps—paired with a cinematographer&apos;s eye for light, pacing, and visual craft.
           </motion.p>
 
-          <div 
-            className="flex-1 ml-8 overflow-hidden flex items-end pb-1 mask-image-linear-edges"
+          {/* Action Row */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-7 md:mt-9 flex flex-wrap items-center gap-3 sm:gap-4"
+          >
+            <a
+              href="#developer"
+              data-cursor-text="WORK"
+              className="group inline-flex items-center gap-2.5 h-11 sm:h-12 px-5 sm:px-6 rounded-full bg-[var(--ink)] text-[var(--bg)] font-mono text-[11px] font-semibold tracking-[0.18em] uppercase hover:bg-[var(--accent)] hover:text-[var(--accent-ink)] transition-colors duration-250"
+            >
+              <span>Selected Work</span>
+              <ArrowDownRight className="w-4 h-4 transition-transform duration-250 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+            </a>
+
+            <button
+              type="button"
+              onClick={() => setIsCardExpanded(true)}
+              data-cursor-text="CARD"
+              className="inline-flex items-center gap-2.5 h-11 sm:h-12 px-5 sm:px-6 rounded-full border border-[var(--hairline-strong)] bg-[var(--surface)] backdrop-blur-md text-[var(--ink)] font-mono text-[11px] tracking-[0.18em] uppercase hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors duration-250 cursor-pointer"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+              <span>Inspect 3D Card</span>
+            </button>
+          </motion.div>
+
+          {/* Mobile spacer reserved cleanly for docked 3D card below buttons */}
+          <div className="h-[22vh] md:hidden pointer-events-none" aria-hidden="true" />
+        </div>
+
+        {/* Bottom Architectural Marquee & Scroll Cue */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[var(--hairline)] pt-4 md:pt-5">
+          <div
+            className="flex-1 overflow-hidden mask-image-linear-edges"
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
           >
             <div
               ref={marqueeRef}
-              className="text-lg md:text-2xl text-transparent [-webkit-text-stroke:1px_#6b7280] tracking-widest uppercase font-bold whitespace-nowrap flex w-max"
-              style={{ fontFamily: 'var(--font-orbitron)' }}
+              className="flex w-max items-center font-display text-base sm:text-lg md:text-xl font-bold uppercase tracking-[0.14em] text-[var(--ink-muted)]"
             >
-              {[0, 1].map((blockIndex) => (
-                <div key={blockIndex} className="flex items-center">
-                  {[...Array(4)].map((_, i) => (
-                    <div key={`${blockIndex}-${i}`} className="flex items-center">
-                      {tags.map((tag, j) => (
-                        <span key={`${blockIndex}-${i}-${j}`} className="mx-6 flex items-center hover:text-white transition-colors duration-300">
-                          {tag}
-                          <span className="mx-6 text-white/20">|</span>
+              {[0, 1].map((blockIdx) => (
+                <div key={blockIdx} className="flex items-center">
+                  {[...Array(2)].map((_, repeatIdx) => (
+                    <div key={`${blockIdx}-${repeatIdx}`} className="flex items-center">
+                      {roles.map((role, roleIdx) => (
+                        <span
+                          key={`${blockIdx}-${repeatIdx}-${roleIdx}`}
+                          className="mx-5 flex items-center gap-5 hover:text-[var(--accent)] transition-colors duration-200 whitespace-nowrap"
+                        >
+                          {role}
+                          <span className="text-[var(--accent)] text-xs opacity-60">◆</span>
                         </span>
                       ))}
                     </div>
@@ -148,8 +191,15 @@ export const Hero = () => {
               ))}
             </div>
           </div>
-        </div>
 
+          <a
+            href="#developer"
+            className="hidden sm:inline-flex items-center gap-2 shrink-0 font-mono text-[10px] tracking-[0.22em] uppercase text-[var(--ink-muted)] hover:text-[var(--accent)] transition-colors"
+          >
+            <span>Scroll</span>
+            <span className="w-6 h-[1px] bg-current" />
+          </a>
+        </div>
       </div>
     </section>
   );

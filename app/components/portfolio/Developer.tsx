@@ -1,179 +1,341 @@
-import { useEffect, useRef, useState } from 'react';
-import { MagneticButton } from '../ui/MagneticButton';
-import gsap from 'gsap';
+'use client';
 
-const projects = [
-  { 
-    name: 'MATRIX', 
-    tech: 'REACT / SOLIDITY / WEB3', 
-    desc: 'My final year project: a Web3-based social media platform built entirely from scratch during the 2022-2023 period, with very limited usage of the early, less-efficient versions of ChatGPT. Each uploaded post can be minted as an NFT, allowing users to bid on them within a specified timeframe. It features a complete bidding history and allows users to view profiles to see how many NFTs others hold in their wallets.',
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Plus, Minus, ArrowRight, ChevronLeft, ChevronRight, Layers } from 'lucide-react';
+
+interface Project {
+  index: string;
+  name: string;
+  category: string;
+  year: string;
+  tech: string[];
+  desc: string;
+  images?: string[];
+  monogram: string;
+}
+
+const projects: Project[] = [
+  {
+    index: '01',
+    name: 'MATRIX',
+    category: 'Web3 Social',
+    year: '2023',
+    tech: ['React', 'Solidity', 'Web3'],
+    monogram: 'MX',
+    desc: 'Final year project: a Web3-based social media platform built from scratch in 2022–2023. Each uploaded post can be minted as an NFT for timed bidding, complete with full bidding history and wallet-linked collector profiles.',
     images: [
       '/assets/projects/matrix/Screenshot 2026-07-19 122137.png',
       '/assets/projects/matrix/Screenshot 2026-07-19 122013.png',
       '/assets/projects/matrix/Screenshot 2026-07-19 122059.png',
       '/assets/projects/matrix/Screenshot 2026-07-19 122115.png',
-      '/assets/projects/matrix/Screenshot 2026-07-19 122127.png'
-    ]
+      '/assets/projects/matrix/Screenshot 2026-07-19 122127.png',
+    ],
   },
-  { 
-    name: 'BOOK VERSE', 
-    tech: 'REACT / SOLIDITY / NODE.JS / MONGODB', 
-    desc: 'A Web3 book-selling e-commerce platform designed for thrifting and transferring book ownership using cryptocurrency. Users can set a base price, and others can make offers. Books have a validity period on user profiles, requiring a blockchain gas fee to maintain their listing.' 
+  {
+    index: '02',
+    name: 'BOOK VERSE',
+    category: 'Decentralized Commerce',
+    year: '2024',
+    tech: ['React', 'Solidity', 'Node.js', 'MongoDB'],
+    monogram: 'BV',
+    desc: 'A Web3 book-selling marketplace for thrifting and transferring ownership using cryptocurrency. Sellers set a base price, buyers submit offers, and active listings carry a renewable on-chain validity window.',
   },
-  { 
-    name: 'LAWYER HUB', 
-    tech: 'REACT / NODE.JS / EXPRESS / MONGODB', 
-    desc: 'A comprehensive case management system for law offices. It tracks case registration dates, upcoming hearings, and client details, including a chain of custody for submitted IDs. It features a dedicated calendar for court dates, as well as a robust financial system to track dues and payments.' 
+  {
+    index: '03',
+    name: 'LAWYER HUB',
+    category: 'Enterprise SaaS',
+    year: '2024',
+    tech: ['React', 'Node.js', 'Express', 'MongoDB'],
+    monogram: 'LH',
+    desc: 'Comprehensive case management suite for law offices: tracks case registrations, upcoming hearings, client records, chain of custody for submitted IDs, court calendar schedules, and billing ledgers.',
   },
-  { 
-    name: 'LEGAL CARE AI', 
-    tech: 'REACT / NODE.JS / EXPRESS / NLP', 
-    desc: 'An AI-powered legal application that generates forms for wills, divorce, leases, and land transfers. It features a dedicated chatbot for legal queries and a draft analyzer—built with a machine learning model trained on over 5,000 datasets—that summarizes legal documents and recommends necessary steps.' 
+  {
+    index: '04',
+    name: 'LEGAL CARE AI',
+    category: 'Applied AI / NLP',
+    year: '2025',
+    tech: ['React', 'Node.js', 'Express', 'NLP'],
+    monogram: 'LC',
+    desc: 'AI-powered legal assistant that drafts wills, leases, divorce, and land transfer forms. Pairs a legal query chatbot with a document analyzer trained on over 5,000 datasets to summarize drafts and surface next steps.',
   },
-  { 
-    name: 'BALLOT BLOCX', 
-    tech: 'REACT / SOLIDITY / WEB3', 
-    desc: 'A decentralized, blockchain-based voting system built to elect a college chairman, designed to completely eliminate the possibility of duplicate voting.' 
+  {
+    index: '05',
+    name: 'BALLOT BLOCX',
+    category: 'Governance dApp',
+    year: '2024',
+    tech: ['React', 'Solidity', 'Web3'],
+    monogram: 'BB',
+    desc: 'Decentralized blockchain voting system engineered for college chairman elections, enforcing one-wallet-one-vote integrity to eliminate duplicate ballots and verify tallies transparently.',
   },
-  { 
-    name: 'CLOUD SAFE', 
-    tech: 'REACT / SUPABASE / NODE.JS / SPEAKEASY', 
-    desc: 'A highly secure application featuring Two-Factor Authentication (2FA) to keep user files fully encrypted and safely stored in the cloud.' 
+  {
+    index: '06',
+    name: 'CLOUD SAFE',
+    category: 'Security Platform',
+    year: '2025',
+    tech: ['React', 'Supabase', 'Node.js', 'Speakeasy'],
+    monogram: 'CS',
+    desc: 'Zero-trust encrypted cloud file vault fortified with TOTP Two-Factor Authentication (2FA) via Speakeasy, ensuring strict access control and protected user storage.',
   },
-  { 
-    name: 'NEXENTRY', 
-    tech: 'NEXT.JS / TAILWIND CSS', 
-    desc: 'A modern, high-performance website designed and developed for a corporate data entry company.' 
+  {
+    index: '07',
+    name: 'NEXENTRY',
+    category: 'Corporate Web',
+    year: '2025',
+    tech: ['Next.js', 'Tailwind CSS'],
+    monogram: 'NX',
+    desc: 'Modern, high-performance corporate website engineered for a data entry enterprise with sharp visual clarity, fast load characteristics, and responsive layout precision.',
   },
 ];
 
-const ProjectImageGallery = ({ images }: { images: string[] }) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
+function ProjectVisual({ project }: { project: Project }) {
+  const [imgIdx, setImgIdx] = useState(0);
+  const images = project.images;
 
   if (!images || images.length === 0) {
     return (
-      <div className="absolute inset-0 flex items-center justify-center font-mono text-xs text-gray-600">
-        IMAGE PLACEHOLDER
+      <div className="relative w-full aspect-[16/10] rounded-2xl border border-[var(--hairline)] bg-[var(--bg-subtle)] overflow-hidden flex flex-col justify-between p-5 sm:p-6">
+        <div className="absolute inset-0 atelier-grid-bg opacity-70 pointer-events-none" />
+        <div
+          className="absolute -right-8 -bottom-8 w-44 h-44 rounded-full blur-[60px] pointer-events-none"
+          style={{ background: 'var(--accent-soft)' }}
+        />
+
+        <div className="relative z-10 flex items-center justify-between font-mono text-[10px] tracking-[0.2em] uppercase text-[var(--ink-muted)]">
+          <span>Blueprint // {project.index}</span>
+          <span className="text-[var(--accent)]">{project.year}</span>
+        </div>
+
+        <div className="relative z-10 flex items-end justify-between gap-4">
+          <div>
+            <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-[var(--ink-muted)] block mb-1">
+              {project.category}
+            </span>
+            <div className="font-display text-4xl sm:text-5xl font-extrabold tracking-tighter text-[var(--ink)] opacity-90">
+              {project.monogram}
+              <span className="text-[var(--accent)]">.</span>
+            </div>
+          </div>
+
+          <div className="flex flex-col items-end gap-1">
+            <Layers className="w-5 h-5 text-[var(--accent)] opacity-80" strokeWidth={1.5} />
+            <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-[var(--ink-muted)]">
+              {project.tech.length} Layers
+            </span>
+          </div>
+        </div>
       </div>
     );
   }
 
-  const handleNextImage = (e: React.MouseEvent) => {
+  const prev = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (images.length > 1) {
-      setCurrentIndex((prev) => (prev + 1) % images.length);
-    }
+    setImgIdx((i) => (i - 1 + images.length) % images.length);
+  };
+  const next = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setImgIdx((i) => (i + 1) % images.length);
   };
 
   return (
-    <div 
-      className="absolute inset-0 w-full h-full cursor-pointer z-40"
-      onClick={handleNextImage}
-    >
+    <div className="relative w-full aspect-[16/10] rounded-2xl border border-[var(--hairline)] bg-[#0b0b0e] overflow-hidden group/img">
       {images.map((src, i) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img 
-          key={i}
-          src={src} 
-          alt={`Screenshot ${i + 1}`} 
-          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${i === currentIndex ? 'opacity-60 group-hover/img:opacity-100' : 'opacity-0'}`} 
+        <img
+          key={src}
+          src={src}
+          alt={`${project.name} screenshot ${i + 1}`}
+          loading="lazy"
+          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${
+            i === imgIdx ? 'opacity-100' : 'opacity-0 pointer-events-none'
+          }`}
         />
       ))}
-      
+
       {images.length > 1 && (
         <>
-          {/* Tutorial Hint */}
-          <div className="absolute top-4 right-4 bg-black/60 backdrop-blur-sm border border-white/10 px-3 py-1.5 rounded-full z-30 opacity-0 group-hover/img:opacity-100 transition-opacity duration-500 pointer-events-none flex items-center gap-2">
-            <span className="font-mono text-[10px] text-neon-cyan uppercase tracking-widest">Click to advance</span>
-            <svg className="w-3 h-3 text-neon-cyan animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-            </svg>
+          <div className="absolute inset-0 flex items-center justify-between px-3 z-20 pointer-events-none">
+            <button
+              type="button"
+              onClick={prev}
+              aria-label="Previous screenshot"
+              className="pointer-events-auto w-9 h-9 rounded-full bg-black/60 text-white border border-white/15 backdrop-blur-md flex items-center justify-center hover:bg-[var(--accent)] hover:text-[#0B0A07] transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={next}
+              aria-label="Next screenshot"
+              className="pointer-events-auto w-9 h-9 rounded-full bg-black/60 text-white border border-white/15 backdrop-blur-md flex items-center justify-center hover:bg-[var(--accent)] hover:text-[#0B0A07] transition-colors cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
           </div>
-          
-          {/* Navigation Dots */}
-          <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-1.5 z-20 pointer-events-none">
-            {images.map((_, i) => (
-              <div key={i} className={`h-1 rounded-full transition-all duration-300 ${i === currentIndex ? 'w-4 bg-neon-cyan' : 'w-1.5 bg-white/30'}`} />
-            ))}
+
+          <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between z-20 pointer-events-none">
+            <span className="font-mono text-[10px] tracking-[0.18em] text-white/90 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full tabular-nums border border-white/10">
+              {String(imgIdx + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}
+            </span>
+            <div className="flex items-center gap-1.5 bg-black/50 backdrop-blur-md px-2.5 py-1.5 rounded-full border border-white/10">
+              {images.map((_, i) => (
+                <span
+                  key={i}
+                  className={`h-1 rounded-full transition-all duration-300 ${
+                    i === imgIdx ? 'w-4 bg-[#D4AF37]' : 'w-1.5 bg-white/40'
+                  }`}
+                />
+              ))}
+            </div>
           </div>
         </>
       )}
     </div>
   );
-};
+}
 
 export const Developer = () => {
-  const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const [expandedIndex, setExpandedIndex] = useState<number>(0);
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      cardsRef.current.forEach((card) => {
-        if (!card) return;
-        
-        const tl = gsap.timeline({ paused: true });
-        tl.to(card.querySelector('.reveal-content'), {
-          height: 'auto',
-          opacity: 1,
-          duration: 0.6,
-          ease: 'power3.inOut',
-        });
-
-        const play = () => tl.play();
-        const reverse = () => tl.reverse();
-
-        card.addEventListener('mouseenter', play);
-        card.addEventListener('mouseleave', reverse);
-
-        (card as any)._cleanup = () => {
-          card.removeEventListener('mouseenter', play);
-          card.removeEventListener('mouseleave', reverse);
-        };
-      });
-    });
-
-    return () => {
-      cardsRef.current.forEach(card => {
-        if (card && (card as any)._cleanup) (card as any)._cleanup();
-      });
-      ctx.revert();
-    };
-  }, []);
+  const toggle = (index: number) => {
+    setExpandedIndex((curr) => (curr === index ? -1 : index));
+  };
 
   return (
-    <section id="developer" className="w-full min-h-screen px-6 md:px-16 py-32 relative">
-      <h2 className="text-4xl md:text-6xl font-display font-bold mb-16 text-white tracking-tighter">
-        DEVELOPMENT
-      </h2>
-      
-      <div className="flex flex-col gap-8 w-full max-w-6xl mx-auto">
-        {projects.map((p, i) => (
-          <div 
-            key={i}
-            ref={el => { cardsRef.current[i] = el; }}
-            className="w-full glass-panel border border-white/5 hover:border-neon-cyan/50 transition-colors duration-500 p-8 group cursor-pointer"
-          >
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 md:gap-0">
-              <h3 className="text-3xl md:text-6xl font-display font-bold text-gray-500 group-hover:text-white transition-colors duration-500 tracking-tighter">
-                {p.name}
-              </h3>
-              <p className="font-mono text-neon-cyan text-xs md:text-sm tracking-widest uppercase">{p.tech}</p>
-            </div>
-            
-            <div className="reveal-content h-0 opacity-0 overflow-hidden flex flex-col md:flex-row gap-8 mt-0 group-hover:mt-12">
-              <div className="flex-1 aspect-video bg-black/50 border border-white/10 relative overflow-hidden group/img rounded-lg">
-                <ProjectImageGallery images={(p as any).images || []} />
-                {/* Simulated scan line */}
-                <div className="absolute top-0 left-0 w-full h-[2px] bg-neon-cyan/50 -translate-y-full group-hover/img:translate-y-[500px] transition-transform duration-[3s] ease-linear z-30 pointer-events-none" />
-              </div>
-              <div className="flex-1 flex flex-col justify-between">
-                <p className="text-xl text-gray-400 font-sans leading-relaxed font-light">
-                  {p.desc}
-                </p>
-
-              </div>
-            </div>
+    <section
+      id="developer"
+      className="relative w-full px-5 sm:px-8 md:px-14 lg:px-16 py-24 md:py-36 border-t border-[var(--hairline)]"
+    >
+      <div className="max-w-[1320px] mx-auto">
+        {/* Section Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 md:mb-20">
+          <div>
+            <p className="font-mono text-[11px] tracking-[0.24em] uppercase text-[var(--accent)] mb-3">
+              01 · Selected Engineering
+            </p>
+            <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-[-0.03em] text-[var(--ink)]">
+              Development
+            </h2>
           </div>
-        ))}
+          <p className="max-w-sm text-sm text-[var(--ink-muted)] font-sans leading-relaxed">
+            Tap or click any build to expand its architecture overview, technology stack, and visual preview.
+          </p>
+        </div>
+
+        {/* Hairline Accordion Index */}
+        <div className="border-t border-[var(--hairline)] divide-y divide-[var(--hairline)]">
+          {projects.map((project, i) => {
+            const isOpen = expandedIndex === i;
+
+            return (
+              <motion.article
+                key={project.name}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-60px' }}
+                transition={{ duration: 0.55, delay: Math.min(i * 0.04, 0.25), ease: [0.22, 1, 0.36, 1] }}
+                className="group"
+              >
+                <button
+                  type="button"
+                  onClick={() => toggle(i)}
+                  aria-expanded={isOpen}
+                  data-cursor-text={isOpen ? 'LESS' : 'OPEN'}
+                  className="w-full py-6 sm:py-8 md:py-9 flex items-center justify-between gap-4 text-left cursor-pointer transition-colors"
+                >
+                  <div className="flex items-baseline gap-4 sm:gap-8 min-w-0">
+                    <span className="font-mono text-xs tabular-nums text-[var(--accent)] shrink-0">
+                      {project.index}
+                    </span>
+                    <div className="min-w-0">
+                      <h3
+                        className={`font-display text-2xl sm:text-4xl md:text-5xl font-bold tracking-[-0.03em] transition-colors duration-250 truncate ${
+                          isOpen
+                            ? 'text-[var(--ink)]'
+                            : 'text-[var(--ink-muted)] group-hover:text-[var(--ink)]'
+                        }`}
+                      >
+                        {project.name}
+                      </h3>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2 font-mono text-[10px] tracking-[0.16em] uppercase text-[var(--ink-muted)]">
+                        <span>{project.category}</span>
+                        <span className="opacity-40">·</span>
+                        <span className="tabular-nums">{project.year}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-4 shrink-0">
+                    <div className="hidden lg:flex items-center gap-2">
+                      {project.tech.slice(0, 3).map((t) => (
+                        <span
+                          key={t}
+                          className="px-2.5 py-1 rounded-full border border-[var(--hairline)] font-mono text-[10px] tracking-[0.12em] uppercase text-[var(--ink-secondary)]"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+
+                    <span
+                      className={`w-10 h-10 rounded-full border flex items-center justify-center transition-colors duration-250 ${
+                        isOpen
+                          ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-ink)]'
+                          : 'border-[var(--hairline-strong)] text-[var(--ink)] group-hover:border-[var(--accent)] group-hover:text-[var(--accent)]'
+                      }`}
+                    >
+                      {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                    </span>
+                  </div>
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      key="content"
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="pb-8 sm:pb-10 pt-1 pl-0 sm:pl-12 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+                        <div className="lg:col-span-6">
+                          <ProjectVisual project={project} />
+                        </div>
+
+                        <div className="lg:col-span-6 flex flex-col justify-between gap-6">
+                          <p className="text-base sm:text-lg text-[var(--ink-secondary)] font-sans leading-relaxed">
+                            {project.desc}
+                          </p>
+
+                          <div className="flex flex-wrap gap-2">
+                            {project.tech.map((t) => (
+                              <span
+                                key={t}
+                                className="px-3 py-1.5 rounded-full bg-[var(--accent-soft)] border border-[var(--accent)]/25 font-mono text-[10px] tracking-[0.16em] uppercase text-[var(--accent)]"
+                              >
+                                {t}
+                              </span>
+                            ))}
+                          </div>
+
+                          <div className="pt-4 border-t border-[var(--hairline)] flex items-center justify-between font-mono text-[11px] tracking-[0.18em] uppercase text-[var(--ink-muted)]">
+                            <span>Case Index № {project.index}</span>
+                            <span className="inline-flex items-center gap-1.5 text-[var(--ink)]">
+                              Built {project.year}
+                              <ArrowRight className="w-3.5 h-3.5 text-[var(--accent)]" />
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.article>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

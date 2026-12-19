@@ -1,29 +1,35 @@
-import { useFrame } from "@react-three/fiber";
-import { cameraConfig } from "@/config/camera";
-import * as THREE from "three";
-import { useAnimationStore } from "@/store/animationStore";
+import { useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { cameraConfig } from '@/config/camera';
+import * as THREE from 'three';
+import { useAnimationStore } from '@/store/animationStore';
 
 export const useMouseTilt = (
-  cameraRef: React.RefObject<THREE.PerspectiveCamera | null>,
+  cameraRef: React.RefObject<THREE.PerspectiveCamera | null>
 ) => {
-  const targetPosition = new THREE.Vector3();
+  const targetPositionRef = useRef(new THREE.Vector3());
+  const reducedMotionRef = useRef(false);
+  const checkedRef = useRef(false);
   const { phase } = useAnimationStore();
 
-  useFrame((state) => {
-    if (!cameraRef.current || phase !== "unlocked") return;
+  useFrame((state, delta) => {
+    if (!checkedRef.current && typeof window !== 'undefined') {
+      reducedMotionRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      checkedRef.current = true;
+    }
+    if (!cameraRef.current || phase !== 'unlocked' || reducedMotionRef.current) return;
 
-    // Calculate mouse influence
     const { x, y } = state.pointer;
+    const clampedDelta = Math.min(delta, 0.05);
+    const factor = 1 - Math.exp(-4.5 * clampedDelta);
 
-    // The camera should base its movement around its post-intro position (-2, 0, 6)
-    targetPosition.set(
+    targetPositionRef.current.set(
       -2 + x * cameraConfig.mouseInfluence.x,
       0 + y * cameraConfig.mouseInfluence.y,
-      6,
+      6
     );
 
-    // Smoothly interpolate current camera position to target position
-    cameraRef.current.position.lerp(targetPosition, 0.05);
+    cameraRef.current.position.lerp(targetPositionRef.current, factor);
     cameraRef.current.lookAt(-1, 0, 0);
   });
 };
