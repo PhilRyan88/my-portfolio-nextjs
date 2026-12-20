@@ -28,7 +28,6 @@ const photos = [
   '/assets/photography/20250615_185626 (1).jpg',
   '/assets/photography/20250629_183241.jpg',
   '/assets/photography/20250930_205447.jpg',
-  '/assets/photography/20251026_170203 (1).jpg',
   '/assets/photography/20251229_080524.jpg',
   '/assets/photography/20260101_171528 (1).jpg',
   '/assets/photography/20260101_183930(1).jpg',

@@ -31,7 +31,6 @@ const rawPhotos = [
   '/assets/photography/20251227_174610.jpg',
   '/assets/photography/20251214_171502.jpg',
   '/assets/photography/20251031_141015.jpg',
-  '/assets/photography/20251026_170203 (1).jpg',
   '/assets/photography/20251023_191431.jpg',
   '/assets/photography/20250930_205447.jpg',
   '/assets/photography/20250925_223450 (1).jpg',
