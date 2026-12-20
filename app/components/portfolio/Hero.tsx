@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowDownRight, Sparkles } from 'lucide-react';
 import { SplitText } from '../ui/SplitText';
+import { MobileProfileCard } from '../ui/MobileProfileCard';
 import { useAnimationStore } from '@/store/animationStore';
 import gsap from 'gsap';
 
@@ -153,12 +154,20 @@ export const Hero = () => {
               className="inline-flex items-center gap-2.5 h-11 sm:h-12 px-5 sm:px-6 rounded-full border border-[var(--hairline-strong)] bg-[var(--surface)] backdrop-blur-md text-[var(--ink)] font-mono text-[11px] tracking-[0.18em] uppercase hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors duration-250 cursor-pointer"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
-              <span>Inspect 3D Card</span>
+              <span className="hidden md:inline">Inspect 3D Card</span>
+              <span className="md:hidden">Inspect Card</span>
             </button>
           </motion.div>
 
-          {/* Mobile spacer reserved cleanly for docked 3D card below buttons */}
-          <div className="h-[22vh] md:hidden pointer-events-none" aria-hidden="true" />
+          {/* Mobile: Crisp zero-flicker titanium identity card (replaces flickering WebGL card) */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-9 md:hidden w-full"
+          >
+            <MobileProfileCard />
+          </motion.div>
         </div>
 
         {/* Bottom Architectural Marquee & Scroll Cue */}

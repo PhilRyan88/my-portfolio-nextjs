@@ -290,7 +290,7 @@ export const Navbar = () => {
                           </span>
                         </div>
                         <span className="font-mono text-[10px] tracking-[0.2em] uppercase px-2.5 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
-                          3D Card
+                          Card
                         </span>
                       </button>
                     )}
