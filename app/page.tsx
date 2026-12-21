@@ -171,7 +171,8 @@ export default function Home() {
           )}
         </AnimatePresence>
 
-        {/* Desktop-only 3D WebGL Canvas Layer (Never mounted on mobile) */}
+        {/* Desktop-only 3D WebGL Canvas Layer (Never mounted on mobile) this is a sample comment */}
+        
         {isDesktop === true && (
           <>
             <div className="absolute top-0 left-0 w-full h-[100lvh] z-[100] pointer-events-none">
